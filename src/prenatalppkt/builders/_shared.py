@@ -9,7 +9,6 @@ narrative/id helpers stay local to gyn_phenopacket.py.
 
 from __future__ import annotations
 
-import re
 from typing import Optional
 
 import phenopackets.schema.v2 as pps2
@@ -18,15 +17,15 @@ from prenatalppkt.gestational_age import GestationalAge
 from prenatalppkt.hpo import HpoParser
 from prenatalppkt.measurements.term_bin import TermBin
 
-_GA_PATTERN = re.compile(r"at (\d+)w(\d+)d")
 _DEFAULT_GA = GestationalAge(weeks=27, days=0)
 
 
-def parse_ga_from_description(description: str) -> Optional[tuple[int, int]]:
-    m = _GA_PATTERN.search(description or "")
-    if m:
-        return (int(m.group(1)), int(m.group(2)))
-    return None
+def term_bin_ga(tb: TermBin) -> Optional[GestationalAge]:
+    # The extractor stores the parsed age as weeks plus days / 7, which
+    # from_weeks turns back into the same weeks and days.
+    if tb.gestational_age_weeks is None:
+        return None
+    return GestationalAge.from_weeks(tb.gestational_age_weeks)
 
 
 def resolve_subject_ga(dating: dict, term_bins: list[TermBin]) -> GestationalAge:
@@ -39,30 +38,28 @@ def resolve_subject_ga(dating: dict, term_bins: list[TermBin]) -> GestationalAge
     if ga_weeks:
         return GestationalAge.from_weeks(float(ga_weeks))
     for tb in term_bins:
-        parsed = parse_ga_from_description(tb.description)
-        if parsed is not None:
-            w, d = parsed
-            return GestationalAge(weeks=w, days=d)
+        ga = term_bin_ga(tb)
+        if ga is not None:
+            return ga
     return _DEFAULT_GA
 
 
 def biometry_feature(tb: TermBin) -> pps2.PhenotypicFeature:
-    # Known limitation: the onset comes from the age written in the term-bin
-    # description, which is the age that this one measurement implies, not the
-    # gestational age of the exam. Findings from one exam can therefore get
-    # different onsets, and a description without an age falls back to the
-    # default. The onset should be the exam's gestational age. See
-    # docs/known-limitations.md.
-    parsed = parse_ga_from_description(tb.description)
-    if parsed is not None:
-        w, d = parsed
-    else:
-        w, d = _DEFAULT_GA.weeks, _DEFAULT_GA.days
+    # Known limitation: the onset is the age on the term bin, which is the age
+    # that this one measurement implies, not the gestational age of the exam.
+    # Findings from one exam can therefore get different onsets, and a term bin
+    # without an age falls back to the default. The onset should be the exam's
+    # gestational age. See docs/known-limitations.md.
+    ga = term_bin_ga(tb)
+    if ga is None:
+        ga = _DEFAULT_GA
     return pps2.PhenotypicFeature(
         type=pps2.OntologyClass(id=tb.hpo_id, label=tb.hpo_label),
         excluded=tb.normal,
         description=f"Biometry: {tb.description}",
-        onset=pps2.TimeElement(gestational_age=pps2.GestationalAge(weeks=w, days=d)),
+        onset=pps2.TimeElement(
+            gestational_age=pps2.GestationalAge(weeks=ga.weeks, days=ga.days)
+        ),
     )
 
 
