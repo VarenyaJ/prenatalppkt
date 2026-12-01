@@ -14,7 +14,7 @@ A cohort search for one of those excluded descendants would wrongly count a fetu
 
 ## Findings take their onset from each measurement's own age
 
-The onset of each biometry finding is the gestational age that the single measurement implies, read back from the description text, not the gestational age of the exam. For Apple Sally the exam is at 26w4d, but the findings say 26w6d and later. When no age can be read, the onset falls back to a default. Issue: [#42](https://github.com/VarenyaJ/prenatalppkt/issues/42) (and #14).
+The onset of each biometry finding is the gestational age that the single measurement implies, not the gestational age of the exam. For Apple Sally the exam is at 26w4d, but the findings say 26w6d and later. The subject's time at last encounter and the onsets of the narrative findings use the age of the first measurement that has one. A biometry finding whose measurement has no age has no onset. When no measurement has an age, the subject's time at last encounter and the narrative onsets are left out too. A warning is logged in both cases. No age is ever made up. Issue: [#42](https://github.com/VarenyaJ/prenatalppkt/issues/42).
 
 ## Measurements that map to the same term drop a value
 

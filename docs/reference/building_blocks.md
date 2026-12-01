@@ -165,8 +165,9 @@ them and lives in one place instead of two:
 
 | Name | Meaning |
 |---|---|
-| `parse_ga_from_description(description)` | Finds gestational age in a `TermBin` description |
-| `resolve_subject_ga(dating, term_bins)` | Chooses the subject gestational age |
+| `term_bin_ga(tb)` | Reads the gestational age from the number on a `TermBin` (None if it has none) |
+| `resolve_subject_ga(term_bins)` | Chooses the subject gestational age (None, with a warning, if no `TermBin` has one) |
+| `gestational_age_element(ga)` | Builds the Phenopacket time element for a gestational age (None if the age is unknown) |
 | `biometry_feature(tb)` | Converts one `TermBin` to a Phenopacket feature |
 | `narrative_feature(term, description_prefix, subject_ga)` | Converts one narrative HPO term to a feature |
 | `dedup_by_hpo_id(features)` | Removes duplicate HPO ids |
