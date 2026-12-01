@@ -9,6 +9,7 @@ narrative/id helpers stay local to gyn_phenopacket.py.
 
 from __future__ import annotations
 
+import logging
 from typing import Optional
 
 import phenopackets.schema.v2 as pps2
@@ -17,7 +18,7 @@ from prenatalppkt.gestational_age import GestationalAge
 from prenatalppkt.hpo import HpoParser
 from prenatalppkt.measurements.term_bin import TermBin
 
-_DEFAULT_GA = GestationalAge(weeks=27, days=0)
+logger = logging.getLogger(__name__)
 
 
 def term_bin_ga(tb: TermBin) -> Optional[GestationalAge]:
@@ -28,53 +29,51 @@ def term_bin_ga(tb: TermBin) -> Optional[GestationalAge]:
     return GestationalAge.from_weeks(tb.gestational_age_weeks)
 
 
-def resolve_subject_ga(dating: dict, term_bins: list[TermBin]) -> GestationalAge:
-    # TODO @VarenyaJ: dating.get("ga_weeks") is dead code today - neither
-    # source's pregnancy-dating parser returns a "ga_weeks" key (both
-    # return ga_by_lmp/ga_by_ultrasound/assigned_ga), so this branch never
-    # fires and GA always falls through to the description-parsing loop
-    # below (or the 27w0d default).
-    ga_weeks = dating.get("ga_weeks")
-    if ga_weeks:
-        return GestationalAge.from_weeks(float(ga_weeks))
+def resolve_subject_ga(term_bins: list[TermBin]) -> Optional[GestationalAge]:
     for tb in term_bins:
         ga = term_bin_ga(tb)
         if ga is not None:
             return ga
-    return _DEFAULT_GA
+    logger.warning(
+        "No measurement has a gestational age; the subject's time at last "
+        "encounter and the narrative feature onsets are left out"
+    )
+    return None
+
+
+def gestational_age_element(ga: Optional[GestationalAge]) -> Optional[pps2.TimeElement]:
+    if ga is None:
+        return None
+    return pps2.TimeElement(
+        gestational_age=pps2.GestationalAge(weeks=ga.weeks, days=ga.days)
+    )
 
 
 def biometry_feature(tb: TermBin) -> pps2.PhenotypicFeature:
-    # Known limitation: the onset is the age on the term bin, which is the age
-    # that this one measurement implies, not the gestational age of the exam.
-    # Findings from one exam can therefore get different onsets, and a term bin
-    # without an age falls back to the default. The onset should be the exam's
-    # gestational age. See docs/known-limitations.md.
+    # Known limitation: the onset is the age that this one measurement
+    # implies, not the gestational age of the exam. See
+    # docs/known-limitations.md.
     ga = term_bin_ga(tb)
     if ga is None:
-        ga = _DEFAULT_GA
+        logger.warning(
+            f"No gestational age for {tb.description!r}; the feature has no onset"
+        )
     return pps2.PhenotypicFeature(
         type=pps2.OntologyClass(id=tb.hpo_id, label=tb.hpo_label),
         excluded=tb.normal,
         description=f"Biometry: {tb.description}",
-        onset=pps2.TimeElement(
-            gestational_age=pps2.GestationalAge(weeks=ga.weeks, days=ga.days)
-        ),
+        onset=gestational_age_element(ga),
     )
 
 
 def narrative_feature(
-    term, description_prefix: str, subject_ga: GestationalAge
+    term, description_prefix: str, subject_ga: Optional[GestationalAge]
 ) -> pps2.PhenotypicFeature:
     return pps2.PhenotypicFeature(
         type=pps2.OntologyClass(id=term.hpo_id, label=term.hpo_label),
         excluded=term.excluded,
         description=description_prefix,
-        onset=pps2.TimeElement(
-            gestational_age=pps2.GestationalAge(
-                weeks=subject_ga.weeks, days=subject_ga.days
-            )
-        ),
+        onset=gestational_age_element(subject_ga),
     )
 
 
