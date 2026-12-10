@@ -264,50 +264,51 @@ abdominal_circumference:
       label: "Abnormal fetal gastrointestinal system morphology" # Need a specific HPO ID & Term here
       normal: false
 
-# TODO(@VarenyaJ): no LOINC code sourced yet for occipitofrontal diameter -
-# leave without a loinc: block until a verified code is found, rather than
-# guessing one.
 occipitofrontal_diameter:
-  - min: 0
-    max: 3
-    id: "HP:0000240" # Need a specific HPO ID & Term here
-    label: "Abnormality of skull size" # Need a specific HPO ID & Term here
-    normal: false
-  - min: 3
-    max: 5
-    id: "HP:0000240" # Need a specific HPO ID & Term here
-    label: "Abnormality of skull size" # Need a specific HPO ID & Term here
-    normal: false
-  - min: 5
-    max: 10
-    id: "HP:0000240"
-    label: "Abnormality of skull size"
-    normal: false
-  - min: 10
-    max: 50
-    id: "HP:0000240"
-    label: "Abnormality of skull size"
-    normal: true
-  - min: 50
-    max: 90
-    id: "HP:0000240"
-    label: "Abnormality of skull size"
-    normal: true
-  - min: 90
-    max: 95
-    id: "HP:0000240"
-    label: "Abnormality of skull size"
-    normal: false
-  - min: 95
-    max: 97
-    id: "HP:0000240" # Need a specific HPO ID & Term here
-    label: "Abnormality of skull size" # Need a specific HPO ID & Term here
-    normal: false
-  - min: 97
-    max: 100
-    id: "HP:0000240" # Need a specific HPO ID & Term here
-    label: "Abnormality of skull size" # Need a specific HPO ID & Term here
-    normal: false
+  loinc:
+    id: "LOINC:11851-3"
+    label: "Fetal Head Diameter.occipito-frontal US"
+  bins:
+    - min: 0
+      max: 3
+      id: "HP:0000240" # Need a specific HPO ID & Term here
+      label: "Abnormality of skull size" # Need a specific HPO ID & Term here
+      normal: false
+    - min: 3
+      max: 5
+      id: "HP:0000240" # Need a specific HPO ID & Term here
+      label: "Abnormality of skull size" # Need a specific HPO ID & Term here
+      normal: false
+    - min: 5
+      max: 10
+      id: "HP:0000240"
+      label: "Abnormality of skull size"
+      normal: false
+    - min: 10
+      max: 50
+      id: "HP:0000240"
+      label: "Abnormality of skull size"
+      normal: true
+    - min: 50
+      max: 90
+      id: "HP:0000240"
+      label: "Abnormality of skull size"
+      normal: true
+    - min: 90
+      max: 95
+      id: "HP:0000240"
+      label: "Abnormality of skull size"
+      normal: false
+    - min: 95
+      max: 97
+      id: "HP:0000240" # Need a specific HPO ID & Term here
+      label: "Abnormality of skull size" # Need a specific HPO ID & Term here
+      normal: false
+    - min: 97
+      max: 100
+      id: "HP:0000240" # Need a specific HPO ID & Term here
+      label: "Abnormality of skull size" # Need a specific HPO ID & Term here
+      normal: false
 
 # ---------------------------------------------------------------------------
 # First-trimester measurements (CRL, NT).
@@ -430,12 +431,19 @@ nuchal_translucency:
 # TODO(@VarenyaJ): the HPO bin assignments below are SCAFFOLDING only, same
 # caveat as the first-trimester section above - general "Abnormal X
 # morphology" term for most bins, one specific hypoplasia/short term for
-# the low bins, needs clinical review before being relied on. No LOINC
-# codes yet; leave blank until a verified code is sourced rather than
-# guessing one.
+# the low bins, needs clinical review before being relied on.
+#
+# LOINC codes were checked against the NLM Clinical Tables LOINC search
+# (https://clinicaltables.nlm.nih.gov/api/loinc_items/v3/search): each is a
+# fetal length measured by ultrasound. DICOM PS3.16 lists the same codes in
+# its fetal biometry value sets (CID 12005 for the foot, CID 12006 for the
+# long bones).
 # ---------------------------------------------------------------------------
 
 tibia_length:
+  loinc:
+    id: "LOINC:11968-5"
+    label: "Fetal Tibia diaphysis [Length] US"
   bins:
     - min: 0
       max: 3
@@ -479,6 +487,9 @@ tibia_length:
       normal: false
 
 fibula_length:
+  loinc:
+    id: "LOINC:11964-4"
+    label: "Fetal Fibula diaphysis [Length] US"
   bins:
     - min: 0
       max: 3
@@ -522,6 +533,9 @@ fibula_length:
       normal: false
 
 radius_length:
+  loinc:
+    id: "LOINC:11967-7"
+    label: "Fetal Radius diaphysis [Length] US"
   bins:
     - min: 0
       max: 3
@@ -565,6 +579,9 @@ radius_length:
       normal: false
 
 ulna_length:
+  loinc:
+    id: "LOINC:11969-3"
+    label: "Fetal Ulna diaphysis [Length] US"
   bins:
     - min: 0
       max: 3
@@ -608,6 +625,9 @@ ulna_length:
       normal: false
 
 foot_length:
+  loinc:
+    id: "LOINC:11965-1"
+    label: "Fetal Foot [Length] US"
   bins:
     - min: 0
       max: 3
@@ -912,15 +932,19 @@ nasal_bone:
       label: "Abnormal nasal bone morphology"
       normal: true
 
-# TODO(@VarenyaJ): no LOINC code sourced yet for left lateral ventricle -
-# searched the NLM Clinical Tables API for "Lateral cerebral ventricle
-# left Transverse", "Fetal Lateral cerebral ventricle left", and "cerebral
-# ventricle width left fetal" - all returned zero results.
-# LOINC appears to only have a right-side-specific code
-# (53680-5, used for lateral_ventricle_right below); no left-side
-# equivalent exists today. Leave without a loinc: block rather than
-# guessing one - revisit if LOINC adds one in a future release.
+# No left-side LOINC code: searched the NLM Clinical Tables API for
+# "Lateral cerebral ventricle left Transverse", "Fetal Lateral cerebral
+# ventricle left", and "cerebral ventricle width left fetal" - all returned
+# zero results. LOINC has a right-side code (53680-5, used for
+# lateral_ventricle_right below) and side-neutral codes (12171-5
+# transverse width, 33196-7 posterior horn, 33197-5 anterior horn), which
+# DICOM pairs with a separate laterality modifier. A side-neutral code
+# would not say which side this entry is, so it stays without a loinc:
+# block - revisit if LOINC adds a left-side code.
 lateral_ventricle_left:
+  no_loinc_reason: >-
+    LOINC has no left-side lateral ventricle code; the side-neutral codes
+    do not name a side.
   bins:
     - min: 0
       max: 3

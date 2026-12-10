@@ -2,7 +2,10 @@
 test_mapping_loader.py - Tests for BiometryMappingLoader
 """
 
+import re
+
 import pytest
+import yaml
 from pathlib import Path
 from prenatalppkt.mapping_loader import BiometryMappingLoader
 from prenatalppkt.measurement_eval import DEFAULT_MAPPINGS_FILE
@@ -109,3 +112,90 @@ def test_bundled_yaml_has_loinc_for_four_core_measurements():
         assert all(b.loinc_code == expected_code for b in bins), (
             f"{measurement_type} bins missing LOINC {expected_code}"
         )
+
+
+# Codes checked against the NLM Clinical Tables LOINC search: each is a fetal
+# length measured by ultrasound.
+VERIFIED_EXTRA_LOINC = {
+    "occipitofrontal_diameter": "LOINC:11851-3",
+    "tibia_length": "LOINC:11968-5",
+    "fibula_length": "LOINC:11964-4",
+    "radius_length": "LOINC:11967-7",
+    "ulna_length": "LOINC:11969-3",
+    "foot_length": "LOINC:11965-1",
+}
+
+_LOINC_ID = re.compile(r"^LOINC:(\d{1,7})-(\d)$")
+
+
+def _bundled_yaml_entries():
+    if not DEFAULT_MAPPINGS_FILE.exists():
+        pytest.skip("YAML file not found")
+    with open(DEFAULT_MAPPINGS_FILE, encoding="utf-8") as f:
+        return yaml.safe_load(f)
+
+
+def _loinc_check_digit(number: str) -> int:
+    """LOINC mod-10 check digit: double every other digit from the right."""
+    total = 0
+    for position, char in enumerate(reversed(number)):
+        digit = int(char)
+        if position % 2 == 0:
+            digit *= 2
+            digit = digit // 10 + digit % 10
+        total += digit
+    return (10 - total % 10) % 10
+
+
+def test_every_bundled_entry_has_loinc_or_a_reason():
+    """Each measurement names its LOINC code, or says why it has none."""
+    for measurement_type, entry in _bundled_yaml_entries().items():
+        assert isinstance(entry, dict), (
+            f"{measurement_type} uses the legacy list shape, which cannot carry a LOINC code"
+        )
+        loinc_id = (entry.get("loinc") or {}).get("id")
+        reason = (entry.get("no_loinc_reason") or "").strip()
+        assert bool(loinc_id) != bool(reason), (
+            f"{measurement_type} needs exactly one of loinc.id or no_loinc_reason"
+        )
+
+
+def test_bundled_loinc_codes_are_well_formed_and_unique():
+    """Every LOINC id has a valid check digit, a label, and one measurement."""
+    seen = {}
+    for measurement_type, entry in _bundled_yaml_entries().items():
+        loinc = entry.get("loinc") if isinstance(entry, dict) else None
+        if not loinc:
+            continue
+        match = _LOINC_ID.match(loinc["id"])
+        assert match, f"{measurement_type}: malformed LOINC id {loinc['id']!r}"
+        number, check_digit = match.groups()
+        assert _loinc_check_digit(number) == int(check_digit), (
+            f"{measurement_type}: {loinc['id']} fails the LOINC check digit"
+        )
+        assert (loinc.get("label") or "").strip(), (
+            f"{measurement_type}: LOINC label is empty"
+        )
+        assert loinc["id"] not in seen, (
+            f"{loinc['id']} is used by both {seen[loinc['id']]} and {measurement_type}"
+        )
+        seen[loinc["id"]] = measurement_type
+
+
+def test_loinc_check_digit_rejects_a_typo():
+    """The check-digit helper is not trivially true."""
+    assert _loinc_check_digit("11851") == 3
+    assert _loinc_check_digit("11815") != 3
+
+
+@pytest.mark.parametrize(
+    "measurement_type, expected_code", sorted(VERIFIED_EXTRA_LOINC.items())
+)
+def test_bundled_yaml_has_loinc_for_ofd_long_bones_and_foot(
+    measurement_type, expected_code
+):
+    """OFD, the lower- and upper-limb long bones and the foot carry their LOINC."""
+    mappings = BiometryMappingLoader.load(DEFAULT_MAPPINGS_FILE)
+    bins = mappings[measurement_type]
+    assert bins, f"no bins loaded for {measurement_type}"
+    assert all(b.loinc_code == expected_code for b in bins)
