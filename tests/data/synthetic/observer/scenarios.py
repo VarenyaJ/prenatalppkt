@@ -898,4 +898,527 @@ HERMIONE = {
     ],
 }
 
-STORIES = [FARAH, GWENDOLYN, HERMIONE]
+
+# --- Imogen Sally -----------------------------------------------------------
+# Early-onset fetal growth restriction over three visits of one pregnancy:
+# 20w0d (suspected FGR, raised UA PI, marginal previa), 24w0d (EFW below the
+# 1st centile, absent end-diastolic flow, oligohydramnios, previa resolved,
+# new maternal hypertension), 26w0d (intrauterine fetal demise).
+
+
+def imogen1_texts(ctx) -> dict:
+    ac, c = centile_of(ctx, "AC"), efw_centile(ctx)
+    hc = centile_of(ctx, "HC")
+    assert ac < 3 and c < 5 and 10 < hc < 30, (ac, c, hc)
+    return {
+        "general": [
+            (
+                "mother",
+                "The patient is a 37-year-old G2P0 with one earlier first-trimester "
+                "miscarriage.",
+            ),
+            (
+                "exam",
+                "This detailed anatomy scan is at 20 weeks 0 days by last menstrual "
+                "period, which matched an 8-week scan.",
+            ),
+            PARA,
+            (
+                "fetus:1",
+                f"The abdominal circumference is {centile_words(ac)} and the "
+                f"estimated weight is {efw_grams(ctx)} grams ({centile_words(c)}).",
+            ),
+            (
+                "fetus:1",
+                f"Head size is relatively preserved ({centile_words(hc)} for head "
+                "circumference).",
+            ),
+            ("fetus:1", "Suspected early-onset fetal growth restriction."),
+            (
+                "fetus:1",
+                "The umbilical artery pulsatility index is raised at 1.68, with "
+                "forward flow in diastole.",
+            ),
+            ("fetus:1", "Fetal anatomy appears normal and the fluid volume is normal."),
+            PARA,
+            (
+                "mother",
+                "The placenta is posterior and its lower edge reaches the internal "
+                "os, a marginal placenta previa.",
+            ),
+            (
+                "mother",
+                "Uterine artery Doppler shows an early diastolic notch on both sides.",
+            ),
+            ("mother", "Blood pressure today is 118/74."),
+            PARA,
+            (
+                "exam",
+                "Possible causes reviewed with the patient include placental "
+                "dysfunction, chromosome differences and infection.",
+            ),
+            ("procedure", "Amniocentesis was offered and declined."),
+            (
+                "mother",
+                "The patient will continue low-dose aspirin and avoid intercourse "
+                "while the previa is present.",
+            ),
+            (
+                "exam",
+                "Weekly umbilical artery Doppler at the referring clinic and a repeat "
+                "growth scan here in 4 weeks are planned.",
+            ),
+        ],
+        "sonographer": [
+            (
+                "exam",
+                "AC re-measured three times; smallest reproducible value reported.",
+            )
+        ],
+    }
+
+
+def imogen2_texts(ctx) -> dict:
+    ac, c = centile_of(ctx, "AC"), efw_centile(ctx)
+    us_weeks = ctx.bios[0]["ga_us"] // 7
+    assert ac < 1 and c < 1 and us_weeks in (20, 21, 22), (ac, c, us_weeks)
+    return {
+        "general": [
+            ("exam", "Follow-up of early-onset growth restriction at 24 weeks 0 days."),
+            PARA,
+            (
+                "fetus:1",
+                f"The estimated weight is {efw_grams(ctx)} grams "
+                f"({centile_words(c)}) and the abdominal circumference is "
+                f"{centile_words(ac)}.",
+            ),
+            ("fetus:1", f"Biometry fits about {us_weeks} weeks."),
+            (
+                "fetus:1",
+                "Umbilical artery Doppler now shows absent end-diastolic flow, "
+                "without reversal.",
+            ),
+            (
+                "fetus:1",
+                "The middle cerebral artery pulsatility index is low at 1.21, a "
+                "brain-sparing pattern.",
+            ),
+            ("fetus:1", "The ductus venosus waveform is normal."),
+            ("fetus:1", "Oligohydramnios is present, deepest pocket 1.6 cm."),
+            (
+                "fetus:1",
+                "The fetal stomach, kidneys and bladder are seen and look normal.",
+            ),
+            PARA,
+            (
+                "mother",
+                "The lower placental edge is now 2.4 cm from the internal os, so the "
+                "previa has resolved.",
+            ),
+            PARA,
+            (
+                "mother",
+                "Blood pressure is 152/98 and 148/96 on two readings, new since the "
+                "last visit.",
+            ),
+            (
+                "mother",
+                "The patient went straight to the obstetric triage unit for a preeclampsia "
+                "workup.",
+            ),
+            PARA,
+            (
+                "exam",
+                "The outlook for severe growth restriction this early was discussed, "
+                "including the limits of survival.",
+            ),
+            (
+                "exam",
+                "Neonatology will meet the patient to talk through steroids and the "
+                "timing of delivery.",
+            ),
+        ],
+        "sonographer": [
+            (
+                "exam",
+                "Doppler waveforms saved for the umbilical artery, middle cerebral artery "
+                "and ductus venosus.",
+            )
+        ],
+    }
+
+
+def imogen3_texts(ctx) -> dict:
+    return {
+        "general": [
+            (
+                "mother",
+                "The patient came in at 26 weeks 0 days after two days of reduced "
+                "fetal movement.",
+            ),
+            PARA,
+            (
+                "fetus:1",
+                "No fetal heart motion is seen on real-time imaging or with color "
+                "Doppler, confirming an intrauterine fetal demise.",
+            ),
+            ("exam", "Biometry was not repeated."),
+            ("fetus:1", "Little amniotic fluid remains."),
+            PARA,
+            ("mother", "Blood pressure is 146/94 on labetalol."),
+            (
+                "exam",
+                "The attending physician went over the findings with the patient and "
+                "partner in person.",
+            ),
+            (
+                "exam",
+                "Options for delivery, autopsy, placental examination and genetic "
+                "testing of fetal tissue were discussed.",
+            ),
+            (
+                "mother",
+                "The patient was offered bereavement support and a social work visit.",
+            ),
+        ],
+        "sonographer": [
+            (
+                "exam",
+                "Cardiac area imaged in two planes with color Doppler; no flow seen.",
+            )
+        ],
+    }
+
+
+IMOGEN_VITALS_1 = {
+    "initial_blood_pressure_sys": 118,
+    "initial_blood_pressure_dia": 74,
+    "initial_plood_uressurelse": 80,
+    "height_feet": 5,
+    "height_inches": 4,
+    "weight_lb": 146,
+    "time_vitals_rec_init": "10:05",
+    "bmi": 25.1,
+}
+IMOGEN_VITALS_2 = {
+    "initial_blood_pressure_sys": 152,
+    "initial_blood_pressure_dia": 98,
+    "initial_plood_uressurelse": 88,
+    "later_bp_sys": 148,
+    "later_bp_dia": 96,
+    "later_pulse": 86,
+    "height_feet": 5,
+    "height_inches": 4,
+    "weight_lb": 151,
+    "time_vitals_rec_init": "09:35",
+    "bmi": 25.9,
+}
+IMOGEN_VITALS_3 = {
+    "initial_blood_pressure_sys": 146,
+    "initial_blood_pressure_dia": 94,
+    "initial_plood_uressurelse": 92,
+    "height_feet": 5,
+    "height_inches": 4,
+    "weight_lb": 153,
+    "time_vitals_rec_init": "14:20",
+    "bmi": 26.3,
+}
+
+IMOGEN_STAFF = {
+    "examiner_one": "muster",
+    "examiner_two": "exempla",
+    "attending": "testa",
+}
+
+IMOGEN = {
+    "name": "Imogen",
+    "dob": "1988-12-09",
+    "lmp": "2026-01-20",
+    "edd": "2026-10-27",
+    "edd_from_lmp": True,
+    "dating_label": "menstrual dates",
+    "numbered": True,
+    "site": SITE,
+    "history": {"gravida": 2, "s_abort": 1},
+    "referring": ["specimen"],
+    "hpo": [
+        (
+            "HP:0001511",
+            "Intrauterine growth retardation",
+            "fetus:1",
+            "present (all scans)",
+        ),
+        (
+            "HP:0034223",
+            "Elevated umbilical artery pulsatility",
+            "fetus:1",
+            "present (scan 1)",
+        ),
+        (
+            "HP:0034224",
+            "Absent end-diastolic umbilical artery flow",
+            "fetus:1",
+            "present (scan 2)",
+        ),
+        ("HP:0001562", "Oligohydramnios", "fetus:1", "present (scans 2 and 3)"),
+        (
+            "HP:0430070",
+            "Placenta previa",
+            "mother",
+            "present (scan 1), excluded (scan 2)",
+        ),
+        ("HP:0034241", "Prenatal death", "fetus:1", "present (scan 3)"),
+        ("HP:0008071", "Maternal hypertension", "mother", "present (scans 2 and 3)"),
+    ],
+    "exams": [
+        {
+            "file": "Imogen1_Sally_pretty.json",
+            "accession": "SYNIMO01-U-1-1",
+            "code": "IMO11",
+            "date": "2026-06-09",
+            "ga": (20, 0),
+            "icd10": [
+                (
+                    "O09.529",
+                    "Supervision of elderly multigravida, unspecified trimester",
+                ),
+                (
+                    "O36.5990",
+                    "Maternal care for other known or suspected poor fetal growth, "
+                    "unspecified trimester, not applicable or unspecified",
+                ),
+            ],
+            "orders": [
+                "OB SONO DETAILED / HIGH RISK FETAL ANATOMY",
+                "OB SONO DOPPLER UMBILICAL ARTERY",
+                "OB SONO TRANSVAGINAL ULTRASOUND",
+            ],
+            "probes": ["abdominal", "vaginal"],
+            "staff_roles": IMOGEN_STAFF,
+            "maternal": {
+                "cervix.cervix": {
+                    "done": 1,
+                    "normal": "Normal",
+                    "cervicx_length_supine": 3.7,
+                    "funneling": "No",
+                    "exam_performed_by_us": 1,
+                },
+                "uterus.uterus": {"done": 1, "seen": "Visualized"},
+                "hist_phys_vitals.vital_signs": IMOGEN_VITALS_1,
+            },
+            "texts": imogen1_texts,
+            "fetuses": [
+                {
+                    "number": 1,
+                    "growth": "Asymmetric FGR",
+                    "iugr": "Possible",
+                    "presentation": "Breech",
+                    "gender": "Male",
+                    "bpm": 146,
+                    "biometry": {
+                        "measurements": {
+                            "AC": 1.5,
+                            "BPD": 20,
+                            "HC": 18,
+                            "FL": 6,
+                            "OFD": 20,
+                            "Cerebellum": {
+                                "value": 1.9,
+                                "unit": "cm",
+                                "decimal_places": 1,
+                            },
+                            "Cisterna Magna": {"value": 4.6, "unit": "mm"},
+                        }
+                    },
+                    "anatomy": {"regions": {}},
+                    "impression_head": [
+                        "Singleton IUP",
+                        "Regular fetal heart rate of 146 bpm",
+                        "Posterior placenta, marginal previa",
+                    ],
+                    "impression_tail": [
+                        "Suspected early-onset fetal growth restriction",
+                        "Raised umbilical artery pulsatility index",
+                    ],
+                    "fluid": {"volume": "Normal", "quadrants": [3.4, 3.1, 2.8, 3.3]},
+                    "placenta": {
+                        "posterior_pos": 1,
+                        "low_lyng_pos": 1,
+                        "grade": "I",
+                        "previa": "Previa",
+                    },
+                    "vessels": {
+                        "umbilical_artery": {
+                            "done": 1,
+                            "systolic_diastolic_ratio": 5.6,
+                            "resistance_index": 0.82,
+                            "pulsatility_index": 1.68,
+                            "absent_end_diastolic_velocity": "No",
+                            "reverse_flow": "No",
+                        }
+                    },
+                    "anatomy_comments": [
+                        (
+                            "fetus:1",
+                            "Biometry: abdominal circumference and femur length small "
+                            "for dates; head measurements relatively spared.",
+                        ),
+                        BR,
+                        (
+                            "mother",
+                            "Placenta: posterior, lower edge at the internal os "
+                            "(marginal previa).",
+                        ),
+                    ],
+                }
+            ],
+        },
+        {
+            "file": "Imogen2_Sally_pretty.json",
+            "accession": "SYNIMO01-U-1-2",
+            "code": "IMO12",
+            "date": "2026-07-07",
+            "ga": (24, 0),
+            "icd10": [
+                (
+                    "O09.529",
+                    "Supervision of elderly multigravida, unspecified trimester",
+                ),
+                (
+                    "O36.5990",
+                    "Maternal care for other known or suspected poor fetal growth, "
+                    "unspecified trimester, not applicable or unspecified",
+                ),
+            ],
+            "orders": [
+                "OB SONO FOLLOW UP ANATOMY/GROWTH",
+                "OB SONO DOPPLER UMBILICAL ARTERY",
+                "OB SONO DOPPLER MIDDLE CEREBRAL ARTERY",
+            ],
+            "probes": ["abdominal"],
+            "staff_roles": IMOGEN_STAFF,
+            "maternal": {
+                "uterus.uterus": {"done": 1, "seen": "Visualized"},
+                "hist_phys_vitals.vital_signs": IMOGEN_VITALS_2,
+            },
+            "texts": imogen2_texts,
+            "fetuses": [
+                {
+                    "number": 1,
+                    "growth": "Asymmetric FGR",
+                    "iugr": "Possible",
+                    "presentation": "Transverse",
+                    "gender": "Male",
+                    "bpm": 138,
+                    "biometry": {
+                        "measurements": {
+                            "AC": 0.3,
+                            "BPD": 6,
+                            "HC": 5,
+                            "FL": 1.5,
+                            "OFD": 8,
+                        }
+                    },
+                    "anatomy": {
+                        "default": "Unseen",
+                        "regions": {
+                            "Head": "Normal",
+                            "Heart": "Normal",
+                            "Stomach": "Normal",
+                            "Right Kidney": "Normal",
+                            "Left Kidney": "Normal",
+                            "Bladder": "Normal",
+                            "Placenta Appearance": "Normal",
+                            "Umbl. Cord": "Normal",
+                        },
+                    },
+                    "impression_head": [
+                        "Singleton IUP",
+                        "Regular fetal heart rate of 138 bpm",
+                        "Posterior placenta, no previa",
+                    ],
+                    "impression_tail": [
+                        "Severe early-onset fetal growth restriction",
+                        "Absent end-diastolic flow in the umbilical artery",
+                        "Oligohydramnios",
+                    ],
+                    "fluid": {
+                        "volume": "Oligohydramnios",
+                        "quadrants": [1.2, 0.9, 1.6, 0.5],
+                        "lvp": 1.6,
+                    },
+                    "placenta": {
+                        "posterior_pos": 1,
+                        "grade": "I",
+                        "previa": "No Previa",
+                    },
+                    "vessels": {
+                        "umbilical_artery": {
+                            "done": 1,
+                            "systolic_diastolic_ratio": 0,
+                            "resistance_index": 1.0,
+                            "pulsatility_index": 2.35,
+                            "absent_end_diastolic_velocity": "Yes",
+                            "reverse_flow": "No",
+                        },
+                        "middle_cerebral_artery": {
+                            "done": 1,
+                            "systolic_diastolic_ratio": 3.2,
+                            "resistance_index": 0.69,
+                            "pulsatility_index": 1.21,
+                            "peak_systolic_velocity": 31.5,
+                        },
+                        "ductus_venosus": {"done": 1, "reverse_flow": "No"},
+                    },
+                }
+            ],
+        },
+        {
+            "file": "Imogen3_Sally_pretty.json",
+            "accession": "SYNIMO01-U-1-3",
+            "code": "IMO13",
+            "date": "2026-07-21",
+            "ga": (26, 0),
+            "icd10": [
+                (
+                    "O36.5990",
+                    "Maternal care for other known or suspected poor fetal growth, "
+                    "unspecified trimester, not applicable or unspecified",
+                )
+            ],
+            "orders": ["OB SONO LIMITED (VIABILITY, LOCATION, PRESENTATION, AFI)"],
+            "probes": ["abdominal"],
+            "staff_roles": IMOGEN_STAFF,
+            "maternal": {
+                "uterus.uterus": {"done": 1, "seen": "Visualized"},
+                "hist_phys_vitals.vital_signs": IMOGEN_VITALS_3,
+            },
+            "texts": imogen3_texts,
+            "fetuses": [
+                {
+                    "number": 1,
+                    "death": 1,
+                    "growth": "Unspecified",
+                    "iugr": "Possible",
+                    "presentation": "Breech",
+                    "gender": "Male",
+                    "bpm": 0,
+                    "heart_seen": "Not Seen",
+                    "heart_rate_is": "Unspecified",
+                    "biometry": None,
+                    "anatomy": {"default": "Unseen", "regions": {}},
+                    "impression_head": [
+                        "Singleton IUP",
+                        "No fetal cardiac activity",
+                        "Intrauterine fetal demise",
+                        "Posterior placenta",
+                    ],
+                    "fluid": {"volume": "Oligohydramnios", "lvp": 1.3},
+                    "placenta": {"posterior_pos": 1},
+                }
+            ],
+        },
+    ],
+}
+
+STORIES = [FARAH, GWENDOLYN, HERMIONE, IMOGEN]
