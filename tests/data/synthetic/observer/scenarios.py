@@ -20,7 +20,7 @@ ICD-10-CM codes are checked against the CMS FY2026 code list.
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 
 SITE = "Synthetic Washington Heights MFM Unit"
 MONTHS = "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split()
@@ -389,4 +389,279 @@ FARAH = {
     ],
 }
 
-STORIES = [FARAH]
+
+# --- Gwendolyn Sally --------------------------------------------------------
+# IVF dichorionic-diamniotic twins at 23w0d. Twin A normal. Twin B has
+# hyperechoic bowel and is about 14% lighter; amniocentesis of twin B's sac.
+
+
+def gwendolyn_texts(ctx) -> dict:
+    ga_, gb = efw_grams(ctx, 0), efw_grams(ctx, 1)
+    disc = round((ga_ - gb) / ga_ * 100)
+    assert 10 <= disc < 20, disc
+    assert efw_centile(ctx, 1) >= 10, efw_centile(ctx, 1)
+    assert disc == ctx.exam["disc_perc"], (disc, ctx.exam["disc_perc"])
+    return {
+        "general": [
+            (
+                "mother",
+                "The patient is a 39-year-old G1P0 carrying twins after IVF with a "
+                "day-5 embryo transfer on "
+                + date_words(lmp(ctx) + timedelta(days=19))
+                + ".",
+            ),
+            (
+                "exam",
+                "This visit is for detailed anatomy and growth at 23 weeks 0 days.",
+            ),
+            (
+                "both_fetuses",
+                "The pregnancy is dichorionic and diamniotic, with a thick "
+                "dividing membrane and a twin peak sign.",
+            ),
+            PARA,
+            (
+                "fetus:1",
+                f"Twin A lies on the maternal right in cephalic presentation; the "
+                f"estimated weight is {ga_} grams ({centile_words(efw_centile(ctx, 0))}).",
+            ),
+            ("fetus:1", "Twin A anatomy looks normal on every view obtained."),
+            BR,
+            (
+                "fetus:2",
+                f"Twin B lies on the maternal left in breech presentation; the "
+                f"estimated weight is {gb} grams ({centile_words(efw_centile(ctx, 1))}).",
+            ),
+            (
+                "fetus:2",
+                "Twin B bowel is hyperechoic, about as bright as the iliac bone.",
+            ),
+            ("fetus:2", "The rest of the twin B anatomy looks normal."),
+            BR,
+            (
+                "both_fetuses",
+                f"The weight difference is {disc}%, under the 20% discordance cut-off.",
+            ),
+            ("both_fetuses", "No hydrops in either twin."),
+            ("both_fetuses", "Each sac has a normal deepest pocket of fluid."),
+            PARA,
+            (
+                "procedure",
+                "An amniocentesis of the twin B sac was done today for chromosomal "
+                "microarray and CMV PCR.",
+            ),
+            PARA,
+            (
+                "exam",
+                "Hyperechoic bowel may be isolated but is also seen with chromosome "
+                "differences, cystic fibrosis, CMV and swallowed blood.",
+            ),
+            ("mother", "Cystic fibrosis carrier screening is advised for the patient."),
+            ("family", "Carrier screening of the partner is advised as well."),
+            ("exam", "Growth scans every 2 weeks are planned."),
+        ],
+        "sonographer": [
+            ("exam", "Membrane insertion imaged before and after the procedure.")
+        ],
+    }
+
+
+def gwendolyn_amnio_comment() -> list:
+    return [
+        (
+            "procedure",
+            "Amniocentesis of the twin B sac (maternal left) under continuous "
+            "ultrasound guidance with a 22-gauge needle, one pass.",
+        ),
+        BR,
+        (
+            "procedure",
+            "20 mL of clear fluid sent for rapid FISH, chromosomal microarray and "
+            "CMV PCR.",
+        ),
+        BR,
+        (
+            "both_fetuses",
+            "The dividing membrane was seen clearly before and after the needle "
+            "was withdrawn.",
+        ),
+        BR,
+        ("fetus:2", "Twin B heart rate after the procedure: 146 bpm."),
+    ]
+
+
+GWENDOLYN = {
+    "name": "Gwendolyn",
+    "dob": "1986-10-07",
+    "lmp": "2026-01-12",
+    "edd": "2026-10-19",
+    "edd_from_lmp": True,
+    "dating_label": "IVF transfer",
+    "numbered": True,
+    "site": SITE,
+    "history": {"gravida": 1},
+    "referring": ["placebo"],
+    "hpo": [
+        ("HP:0010943", "Echogenic fetal bowel", "fetus:2", "present"),
+        ("HP:0001789", "Hydrops fetalis", "fetus:1", "excluded"),
+        ("HP:0001789", "Hydrops fetalis", "fetus:2", "excluded"),
+    ],
+    "exams": [
+        {
+            "file": "Gwendolyn_Sally_pretty.json",
+            "accession": "SYNGWE01-U-1-1",
+            "code": "GWE11",
+            "date": "2026-06-22",
+            "ga": (23, 0),
+            "disc_perc": 14,
+            "icd10": [
+                (
+                    "O09.819",
+                    "Supervision of pregnancy resulting from assisted reproductive "
+                    "technology, unspecified trimester",
+                ),
+                (
+                    "O09.519",
+                    "Supervision of elderly primigravida, unspecified trimester",
+                ),
+                (
+                    "O35.8XX0",
+                    "Maternal care for other (suspected) fetal abnormality and damage, "
+                    "not applicable or unspecified",
+                ),
+            ],
+            "orders": [
+                "OB SONO DETAILED / HIGH RISK FETAL ANATOMY",
+                "OB SONO AMNIOCENTESIS",
+                "OB SONO DOPPLER UMBILICAL ARTERY",
+            ],
+            "probes": ["abdominal"],
+            "staff_roles": {
+                "examiner_one": "muster",
+                "examiner_two": "proba",
+                "attending": "testa",
+            },
+            "maternal": {
+                "cervix.cervix": {
+                    "done": 1,
+                    "normal": "Normal",
+                    "cervicx_length_supine": 3.6,
+                    "funneling": "No",
+                    "exam_performed_by_us": 1,
+                },
+                "uterus.uterus": {"done": 1, "seen": "Visualized"},
+            },
+            "texts": gwendolyn_texts,
+            "fetuses": [
+                {
+                    "number": 1,
+                    "growth": "Normal",
+                    "iugr": "Possible",
+                    "presentation": "Cephalic",
+                    "left_right": "Right",
+                    "gender": "Male",
+                    "bpm": 152,
+                    "biometry": {
+                        "measurements": {
+                            "AC": 70,
+                            "BPD": 62,
+                            "HC": 60,
+                            "FL": 72,
+                            "OFD": 50,
+                        }
+                    },
+                    "anatomy": {"regions": {}},
+                    "impression_head": [
+                        "Twin IUP, dichorionic diamniotic",
+                        "Twin A",
+                        "Regular fetal heart rate of 152 bpm",
+                        "Anterior placenta",
+                    ],
+                    "fluid": {"volume": "Normal", "lvp": 5.2},
+                    "placenta": {
+                        "anterior_pos": 1,
+                        "grade": "I",
+                        "previa": "No Previa",
+                    },
+                    "vessels": {
+                        "umbilical_artery": {
+                            "done": 1,
+                            "systolic_diastolic_ratio": 3.3,
+                            "resistance_index": 0.7,
+                            "pulsatility_index": 1.12,
+                            "absent_end_diastolic_velocity": "No",
+                            "reverse_flow": "No",
+                        }
+                    },
+                },
+                {
+                    "number": 2,
+                    "growth": "Normal",
+                    "iugr": "Possible",
+                    "presentation": "Breech",
+                    "gender": "Female",
+                    "bpm": 146,
+                    "biometry": {
+                        "measurements": {
+                            "AC": 20,
+                            "BPD": 34,
+                            "HC": 36,
+                            "FL": 28,
+                            "OFD": 30,
+                        }
+                    },
+                    "anatomy": {
+                        "regions": {"Abd. Cav.": "Abnormal"},
+                        "details": {"Abd. Cav.": {"Bowel": "Abnormal"}},
+                        "anomalies": {"Abd. Cav.": ["Hyperechoic bowel"]},
+                    },
+                    "anomalies_flat": ["Hyperechoic bowel"],
+                    "impression_head": [
+                        "Twin IUP, dichorionic diamniotic",
+                        "Twin B",
+                        "Regular fetal heart rate of 146 bpm",
+                        "Posterior placenta",
+                    ],
+                    "impression_tail": ["Hyperechoic bowel"],
+                    "fluid": {"volume": "Normal", "lvp": 4.8},
+                    "placenta": {
+                        "posterior_pos": 1,
+                        "grade": "I",
+                        "previa": "No Previa",
+                    },
+                    "vessels": {
+                        "umbilical_artery": {
+                            "done": 1,
+                            "systolic_diastolic_ratio": 3.5,
+                            "resistance_index": 0.71,
+                            "pulsatility_index": 1.18,
+                            "absent_end_diastolic_velocity": "No",
+                            "reverse_flow": "No",
+                        }
+                    },
+                    "amnio": {
+                        "fields": {
+                            "done": 1,
+                            "us_guidance": 1,
+                            "attempts": 1,
+                            "needle_gauge": 22,
+                            "cc_fluid_wd": 20,
+                            "fluid_char": "Clear Fluid",
+                            "trans_plac": "No",
+                            "comps": "No",
+                            "post_procedure_fetal_heart_motion": "Yes",
+                            "post_procedure_rh_factor": "Positive",
+                            "post_procedure_rhogam_admin": "No",
+                        },
+                        "types": ["Genetic"],
+                        "tests": ["FISH", "Genetic", "Other"],
+                        "comment": gwendolyn_amnio_comment(),
+                        "by": "testa",
+                    },
+                },
+            ],
+        }
+    ],
+}
+
+STORIES = [FARAH, GWENDOLYN]
