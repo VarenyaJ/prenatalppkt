@@ -1421,4 +1421,173 @@ IMOGEN = {
     ],
 }
 
-STORIES = [FARAH, GWENDOLYN, HERMIONE, IMOGEN]
+
+# --- Joy Sally --------------------------------------------------------------
+# 19w0d anatomy scan dated by an earlier first-trimester scan (LMP left as the
+# placeholder, as in the hand-made fixtures). Bilateral talipes equinovarus.
+
+
+def joy_texts(ctx) -> dict:
+    c = efw_centile(ctx)
+    assert 20 < c < 80, c
+    return {
+        "general": [
+            (
+                "exam",
+                "Anatomy survey at 19 weeks 0 days, dated by a first-trimester scan.",
+            ),
+            BR,
+            (
+                "fetus:1",
+                "Both fetal feet stay turned inward and pointed down on repeated "
+                "views, consistent with bilateral talipes equinovarus.",
+            ),
+            PARA,
+            ("fetus:1", "The hands, long bones and spine look normal."),
+            (
+                "fetus:1",
+                "Biometry and fluid volume are normal for the gestational age.",
+            ),
+            ("fetus:1", "No other structural differences were found."),
+            PARA,
+            (
+                "exam",
+                "Isolated clubfoot is usually corrected after birth with serial casting.",
+            ),
+            (
+                "exam",
+                "A small share of cases come with chromosome or neuromuscular "
+                "conditions.",
+            ),
+            ("exam", "Genetic counseling took place today; see the consult note."),
+            ("exam", "A growth and movement check at 28 to 30 weeks is planned."),
+        ],
+        "sonographer": {
+            "rtf_only": True,
+            "parts": [
+                ("exam", "Feet imaged in sagittal and axial planes; both clips stored.")
+            ],
+        },
+        "consult": [
+            ("exam", "Genetic counseling visit after today's anatomy scan."),
+            PARA,
+            (
+                "fetus:1",
+                "Findings: bilateral clubfoot; otherwise normal anatomy at 19 weeks.",
+            ),
+            PARA,
+            (
+                "mother",
+                "The patient is 37 years old, in a first pregnancy, with no chronic "
+                "illness and no medicines except a prenatal vitamin.",
+            ),
+            ("mother", "Cell-free DNA screening earlier in pregnancy was low risk."),
+            (
+                "family",
+                "The father of the baby had a brother treated for clubfoot as an "
+                "infant.",
+            ),
+            ("family", "No other relatives have limb, muscle or nerve conditions."),
+            PARA,
+            (
+                "exam",
+                "Choices reviewed: amniocentesis with microarray now, or newborn "
+                "assessment after birth.",
+            ),
+            ("mother", "The patient chose not to have amniocentesis."),
+            (
+                "exam",
+                "Referral to pediatric orthopedics before delivery was offered and "
+                "accepted.",
+            ),
+        ],
+    }
+
+
+JOY = {
+    "name": "Joy",
+    "dob": "1989-01-10",
+    "lmp": None,
+    "edd": "2026-12-07",
+    "edd_from_lmp": False,
+    "dating_label": "first-trimester scan",
+    "numbered": False,
+    "site": SITE,
+    "history": {"gravida": 1},
+    "referring": ["placebo"],
+    "hpo": [("HP:0001776", "Bilateral talipes equinovarus", "fetus:1", "present")],
+    "exams": [
+        {
+            "file": "Joy_Sally_pretty.json",
+            "accession": "SYNJOY01-U-1-1",
+            "code": "JOY11",
+            "date": "2026-07-13",
+            "ga": (19, 0),
+            "icd10": [
+                (
+                    "O09.519",
+                    "Supervision of elderly primigravida, unspecified trimester",
+                ),
+                (
+                    "O35.8XX0",
+                    "Maternal care for other (suspected) fetal abnormality and damage, "
+                    "not applicable or unspecified",
+                ),
+            ],
+            "orders": ["OB SONO ROUTINE / LOW RISK FETAL ANATOMY"],
+            "probes": ["abdominal"],
+            "staff_roles": {"examiner_two": "proba", "attending": "testa"},
+            "general_rtf": True,
+            "consult_rtf": True,
+            "maternal": {"uterus.uterus": {"done": 1, "seen": "Visualized"}},
+            "texts": joy_texts,
+            "fetuses": [
+                {
+                    "number": 1,
+                    "growth": "Normal",
+                    "presentation": "Variable",
+                    "gender": "Male",
+                    "bpm": 150,
+                    "biometry": {
+                        "measurements": {
+                            "AC": 45,
+                            "BPD": 50,
+                            "HC": 52,
+                            "FL": 40,
+                            "OFD": 50,
+                            "Cerebellum": {
+                                "value": 1.9,
+                                "unit": "cm",
+                                "decimal_places": 1,
+                            },
+                            "Cisterna Magna": {"value": 4.8, "unit": "mm"},
+                            "Nuchal Fold": {"value": 3.6, "unit": "mm"},
+                        }
+                    },
+                    "anatomy": {
+                        "regions": {"Extrems": "Abnormal"},
+                        "details": {
+                            "Extrems": {"Lt Foot": "Abnormal", "Rt Foot": "Abnormal"}
+                        },
+                        "anomalies": {"Extrems": ["Talipes"]},
+                    },
+                    "anomalies_flat": ["Talipes"],
+                    "impression_head": [
+                        "Singleton IUP",
+                        "Regular fetal heart rate of 150 bpm",
+                        "Anterior placenta",
+                    ],
+                    "impression_tail": ["Talipes"],
+                    "fluid": {"volume": "Normal", "quadrants": [3.2, 3.6, 3.0, 3.5]},
+                    "placenta": {
+                        "anterior_pos": 1,
+                        "grade": "0",
+                        "previa": "No Previa",
+                    },
+                }
+            ],
+        }
+    ],
+}
+
+STORIES = [FARAH, GWENDOLYN, HERMIONE, IMOGEN, JOY]
