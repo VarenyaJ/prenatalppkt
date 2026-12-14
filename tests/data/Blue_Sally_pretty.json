@@ -45,7 +45,7 @@
     "examReferring": [
       {
         "assgnd_id": 16,
-        "name": "Ronald Wapner"
+        "name": "Eli Specimen"
       }
     ],
     "examTypes": null,
@@ -171,12 +171,12 @@
     "examinerTwo": {
       "examiner_no": 2,
       "assgnd_id": 30,
-      "name": "Ivette Miranda"
+      "name": "Ada Testa"
     },
     "attendingMD": {
       "examiner_no": 3,
       "assgnd_id": 30,
-      "name": "Ivette Miranda"
+      "name": "Ada Testa"
     },
     "examIcd10Diagnosis": null
   },
