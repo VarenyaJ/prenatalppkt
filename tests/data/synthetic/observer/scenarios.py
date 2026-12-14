@@ -1590,4 +1590,281 @@ JOY = {
     ],
 }
 
-STORIES = [FARAH, GWENDOLYN, HERMIONE, IMOGEN, JOY]
+
+# --- Kalina Sally -----------------------------------------------------------
+# 33w0d growth scan with BPP and NST. Maternal pregestational type 2 diabetes,
+# chronic hypertension, BMI 40.9, one prior cesarean, posterior fibroid.
+# Large-for-gestational-age fetus with polyhydramnios; many views limited.
+
+
+def kalina_texts(ctx) -> dict:
+    c, ac = efw_centile(ctx), centile_of(ctx, "AC")
+    assert 93 < c < 98 and ac > 97, (c, ac)
+    return {
+        "general": [
+            ("exam", "Growth scan at 33 weeks 0 days."),
+            ("fetus:1", "The fetus is head down."),
+            (
+                "mother",
+                "The patient has pregestational type 2 diabetes treated with insulin.",
+            ),
+            (
+                "fetus:1",
+                f"The estimated weight is {efw_grams(ctx)} grams "
+                f"({centile_words(c)}), and the abdominal circumference is "
+                f"{centile_words(ac)}.",
+            ),
+            (
+                "mother",
+                "The patient also has chronic hypertension; blood pressure today is "
+                "138/86.",
+            ),
+            (
+                "fetus:1",
+                "The amniotic fluid index is 27.4 cm, which is polyhydramnios.",
+            ),
+            (
+                "fetus:1",
+                "The biophysical profile is 10 of 10 and the non-stress test is "
+                "reactive.",
+            ),
+            PARA,
+            (
+                "exam",
+                "Views of the face, chest, heart, spine and limbs were limited by fetal "
+                "position, late gestation and maternal habitus.",
+            ),
+            ("fetus:1", "The referring clinic reported normal anatomy at 20 weeks."),
+            PARA,
+            (
+                "mother",
+                "A posterior intramural fibroid in the uterine body measures 5.2 x 4.6 "
+                "x 4.9 cm and does not block the lower uterine segment.",
+            ),
+            (
+                "fetus:1",
+                "The fetus is large for gestational age, most likely from maternal "
+                "diabetes.",
+            ),
+            ("exam", "See the consult note for recommendations."),
+        ],
+        "sonographer": "",
+        "consult": [
+            ("exam", "Maternal-Fetal Medicine Consultation"),
+            PARA,
+            ("mother", "The patient is 36 years old, G3P2, at 33 weeks 0 days."),
+            (
+                "mother",
+                "The patient has had type 2 diabetes for six years and uses insulin "
+                "glargine at night with insulin lispro at meals.",
+            ),
+            (
+                "mother",
+                "Fasting glucose readings this week ran 95 to 110 mg/dL and 2-hour "
+                "readings after meals ran 140 to 165 mg/dL.",
+            ),
+            (
+                "mother",
+                "The patient has chronic hypertension on nifedipine 60 mg daily and "
+                "takes low-dose aspirin.",
+            ),
+            ("mother", "BMI is 40.9."),
+            (
+                "mother",
+                "The first birth was a low transverse cesarean for arrest of dilation; "
+                "the second was a vaginal birth after cesarean.",
+            ),
+            PARA,
+            (
+                "fetus:1",
+                "Today the fetus is large for gestational age with polyhydramnios.",
+            ),
+            ("mother", "The fibroid is posterior and away from the cervix."),
+            PARA,
+            ("exam", "Recommendations:"),
+            BR,
+            ("mother", "1. Tighter glucose targets with the endocrinology team."),
+            BR,
+            (
+                "fetus:1",
+                "2. Non-stress tests twice a week and an amniotic fluid check every "
+                "week.",
+            ),
+            BR,
+            ("fetus:1", "3. Growth scan in 3 to 4 weeks."),
+            BR,
+            (
+                "exam",
+                "4. Delivery at 37 to 38 weeks, with the route decided after the next "
+                "growth scan.",
+            ),
+            BR,
+            ("mother", "5. Anesthesia visit before delivery."),
+        ],
+    }
+
+
+KALINA_FIBROID = {
+    "anterior": 0,
+    "appearance_calcified": 0,
+    "appearance_echogenic": 0,
+    "appearance_echolucent": 0,
+    "appearance_heterogeneous": 0,
+    "appearance_hyperechoic": 0,
+    "appearance_hypoechoic": 1,
+    "color_doppler": "Not Increased",
+    "done": 1,
+    "fibroid_number": 1,
+    "general_note": "",
+    "intracavitary_percent": 0,
+    "lateral": 0,
+    "left": 0,
+    "location": "",
+    "middle": 1,
+    "myo_location": "",
+    "posterior": 1,
+    "region": "Corpus",
+    "right": 0,
+    "size_a": 5.2,
+    "size_b": 4.6,
+    "size_c": 4.9,
+    "volume": 61.4,
+}
+
+KALINA = {
+    "name": "Kalina",
+    "dob": "1990-02-11",
+    "lmp": "2026-02-16",
+    "edd": "2026-11-23",
+    "edd_from_lmp": True,
+    "dating_label": "menstrual dates",
+    "numbered": True,
+    "site": SITE,
+    "history": {"gravida": 3, "f_term": 2, "para": 2, "liv_children": 2},
+    "referring": ["specimen", "placebo"],
+    "hpo": [
+        ("HP:0001520", "Large for gestational age", "fetus:1", "present"),
+        ("HP:0001561", "Polyhydramnios", "fetus:1", "present"),
+        ("HP:0008071", "Maternal hypertension", "mother", "present"),
+        ("HP:0009800", "Maternal diabetes", "mother", "present"),
+        ("HP:0034855", "Maternal obesity during pregnancy", "mother", "present"),
+        ("HP:0000131", "Uterine leiomyoma", "mother", "present"),
+    ],
+    "exams": [
+        {
+            "file": "Kalina_Sally_pretty.json",
+            "accession": "SYNKAL01-U-1-1",
+            "code": "KAL11",
+            "date": "2026-10-05",
+            "ga": (33, 0),
+            "icd10": [
+                ("O99.210", "Obesity complicating pregnancy, unspecified trimester"),
+                (
+                    "O34.219",
+                    "Maternal care for unspecified type scar from previous cesarean "
+                    "delivery",
+                ),
+                ("O26.843", "Uterine size-date discrepancy, third trimester"),
+            ],
+            "orders": [
+                "OB SONO FOLLOW UP ANATOMY/GROWTH",
+                "OB SONO BPP WITH NST",
+                "OB SONO NST ONLY",
+                "OB SONO LIMITED (VIABILITY, LOCATION, PRESENTATION, AFI)",
+                "OB SONO DOPPLER UMBILICAL ARTERY",
+                "OB SONO BPP WITH UMB A DOPPLERS",
+            ],
+            "probes": ["abdominal"],
+            "staff_roles": {"examiner_two": "muster", "attending": "testa"},
+            "maternal": {
+                "uterus.uterus": {"done": 1, "seen": "Visualized"},
+                "hist_phys_vitals.vital_signs": {
+                    "initial_blood_pressure_sys": 138,
+                    "initial_blood_pressure_dia": 86,
+                    "initial_plood_uressurelse": 92,
+                    "later_bp_sys": 134,
+                    "later_bp_dia": 84,
+                    "later_pulse": 90,
+                    "height_feet": 5,
+                    "height_inches": 5,
+                    "weight_lb": 246,
+                    "time_vitals_rec_init": "09:20",
+                    "bmi": 40.9,
+                },
+            },
+            "fibroids": [KALINA_FIBROID],
+            "texts": kalina_texts,
+            "fetuses": [
+                {
+                    "number": 1,
+                    "growth": "Macrosomia",
+                    "presentation": "Cephalic",
+                    "gender": "Unspecified",
+                    "bpm": 142,
+                    "biometry": {
+                        "measurements": {
+                            "AC": 99.5,
+                            "BPD": 88,
+                            "HC": 90,
+                            "FL": 95,
+                            "OFD": 70,
+                        }
+                    },
+                    "anatomy": {
+                        "regions": {
+                            "Face/Neck": {"state": "Unseen", "print": 1},
+                            "Th. Cav.": {"state": "Unseen", "print": 1},
+                            "Heart": {"state": "Unseen", "print": 1},
+                            "Spine": {"state": "Unseen", "print": 1},
+                            "Extrems": {"state": "Unseen", "print": 1},
+                            "Genitalia": {"state": "Unseen", "print": 1},
+                            "Plac Cord Insert": {"state": "Unseen", "print": 1},
+                        }
+                    },
+                    "impression_head": [
+                        "Singleton IUP",
+                        "Regular fetal heart rate of 142 bpm",
+                        "Anterior fundal placenta",
+                    ],
+                    "impression_tail": [
+                        "Large for gestational age",
+                        "Polyhydramnios",
+                        "Biophysical profile 10/10 with reactive NST",
+                    ],
+                    "fluid": {
+                        "volume": "Polyhydramnios",
+                        "quadrants": [7.6, 6.8, 6.5, 6.5],
+                        "lvp": 8.4,
+                    },
+                    "placenta": {
+                        "anterior_pos": 1,
+                        "fundal_pos": 1,
+                        "grade": "I",
+                        "previa": "No Previa",
+                    },
+                    "bpp": {
+                        "breathing": 2,
+                        "mvmnt": 2,
+                        "tone": 2,
+                        "afv": 2,
+                        "nst": 2,
+                        "total": 10,
+                    },
+                    "nst": {"reactive": 1, "time_start": "09:40", "time_end": "10:05"},
+                    "vessels": {
+                        "umbilical_artery": {
+                            "done": 1,
+                            "systolic_diastolic_ratio": 2.4,
+                            "resistance_index": 0.58,
+                            "pulsatility_index": 0.88,
+                            "absent_end_diastolic_velocity": "No",
+                            "reverse_flow": "No",
+                        }
+                    },
+                }
+            ],
+        }
+    ],
+}
+
+STORIES = [FARAH, GWENDOLYN, HERMIONE, IMOGEN, JOY, KALINA]
