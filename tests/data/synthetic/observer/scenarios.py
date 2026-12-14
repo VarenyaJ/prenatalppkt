@@ -664,4 +664,238 @@ GWENDOLYN = {
     ],
 }
 
-STORIES = [FARAH, GWENDOLYN]
+
+# --- Hermione Sally ---------------------------------------------------------
+# First-trimester scan. Uncertain LMP gives 14w0d; CRL 58 mm gives 12w1d, so
+# the pregnancy is redated. NT 3.9 mm, nasal bone seen, transabdominal CVS.
+# Maternal right corpus luteum cyst.
+
+
+def hermione_texts(ctx) -> dict:
+    return {
+        "general": [
+            (
+                "mother",
+                "The patient is a 38-year-old G1P0 seen for a first-trimester "
+                "assessment.",
+            ),
+            (
+                "mother",
+                "The patient is unsure of the last menstrual period, which would put "
+                "the pregnancy at 14 weeks 0 days.",
+            ),
+            PARA,
+            (
+                "fetus:1",
+                "One live intrauterine embryo is seen with a crown-rump length of "
+                "58 mm, equal to 12 weeks 1 day.",
+            ),
+            (
+                "exam",
+                "The two estimates differ by more than 7 days, so the due date is reset "
+                "by crown-rump length to " + date_words(ctx.edd) + ".",
+            ),
+            PARA,
+            ("fetus:1", "The nuchal translucency is increased at 3.9 mm."),
+            ("fetus:1", "The nasal bone is present."),
+            (
+                "fetus:1",
+                "Stomach, bladder and abdominal wall look as expected for 12 weeks.",
+            ),
+            ("fetus:1", "No hydrops is seen."),
+            PARA,
+            (
+                "mother",
+                "The right ovary holds a 3.1 cm thick-walled cyst with a ring of "
+                "peripheral flow, most likely a corpus luteum cyst.",
+            ),
+            ("mother", "The left ovary looks normal."),
+            PARA,
+            (
+                "procedure",
+                "After counseling, transabdominal chorionic villus sampling was "
+                "done today without problems.",
+            ),
+            (
+                "exam",
+                "A detailed anatomy scan and a fetal echocardiogram are booked for 18 to "
+                "20 weeks.",
+            ),
+        ]
+    }
+
+
+def hermione_cvs_comment() -> list:
+    return [
+        (
+            "procedure",
+            "Transabdominal CVS through the anterior placenta with an 18-gauge "
+            "needle under continuous ultrasound guidance.",
+        ),
+        BR,
+        (
+            "procedure",
+            "About 25 mg of villi taken in one pass for rapid FISH, karyotype and "
+            "chromosomal microarray.",
+        ),
+        BR,
+        ("fetus:1", "Fetal heart motion seen after the procedure."),
+    ]
+
+
+HERMIONE_MASS = {
+    "apprnce": "Complex",
+    "calc_size_a": 0,
+    "calc_size_b": 0,
+    "calc_size_c": 0,
+    "calc_vol": 0,
+    "calcfcn": 0,
+    "colr_dop": "Increased Flow",
+    "descr": "Thick-walled right ovarian cyst with peripheral flow, likely corpus luteum.",
+    "done": 1,
+    "dop_pi": 0,
+    "dop_ri": 0,
+    "echogen_descr": "0",
+    "fld_type": "Unspecified",
+    "foll_diam": 0,
+    "homo_hetro": 0,
+    "lining": "Smooth",
+    "loc_side": "Right",
+    "location": "",
+    "mass_no": 1,
+    "mass_type": "Cystic",
+    "pi_nrml": 0,
+    "ri_nrml": 0,
+    "sep_thkness": 0,
+    "sep_thkness_nrml": 0,
+    "septated": 0,
+    "size_a": 3.1,
+    "size_b": 2.6,
+    "size_c": 2.4,
+    "volume": 10.1,
+}
+
+HERMIONE = {
+    "name": "Hermione",
+    "dob": "1987-11-08",
+    "lmp": "2026-03-27",
+    "edd": "2027-01-14",
+    "edd_from_lmp": False,
+    "dating_label": "menstrual dates",
+    "lmp_line": True,
+    "numbered": True,
+    "site": SITE,
+    "history": {"gravida": 1},
+    "referring": ["specimen"],
+    "hpo": [
+        ("HP:0010880", "Increased nuchal translucency", "fetus:1", "present"),
+        ("HP:0025706", "Absent fetal nasal bone", "fetus:1", "excluded"),
+        ("HP:0001789", "Hydrops fetalis", "fetus:1", "excluded"),
+    ],
+    "exams": [
+        {
+            "file": "Hermione_Sally_pretty.json",
+            "accession": "SYNHER01-U-1-1",
+            "code": "HER11",
+            "date": "2026-07-03",
+            "ga": (12, 1),
+            "crl_mm": 58,
+            "icd10": [
+                (
+                    "O09.519",
+                    "Supervision of elderly primigravida, unspecified trimester",
+                ),
+                (
+                    "O35.9XX0",
+                    "Maternal care for (suspected) fetal abnormality and damage, "
+                    "unspecified, not applicable or unspecified",
+                ),
+                ("O26.849", "Uterine size-date discrepancy, unspecified trimester"),
+            ],
+            "orders": [
+                "OB SONO INITIAL LESS THAN 14 WKS",
+                "OB SONO NUCHAL TRANSLUCENCY",
+                "OB SONO CHORIONIC VILLUS SAMPLING",
+            ],
+            "probes": ["abdominal"],
+            "staff_roles": {
+                "examiner_one": "exempla",
+                "examiner_two": "muster",
+                "attending": "testa",
+            },
+            "maternal": {"uterus.uterus": {"done": 1, "seen": "Visualized"}},
+            "masses": [HERMIONE_MASS],
+            "texts": hermione_texts,
+            "fetuses": [
+                {
+                    "number": 1,
+                    "growth": "Unspecified",
+                    "presentation": "Unspecified",
+                    "gender": "Unspecified",
+                    "bpm": 158,
+                    "biometry": {
+                        "measurements": {
+                            "CRL": {"value": 5.8, "unit": "cm"},
+                            "NT": {"value": 3.9, "unit": "mm"},
+                            "Nasal Bone": {"value": 2.1, "unit": "mm"},
+                        }
+                    },
+                    "anatomy": {
+                        "default": "Unseen",
+                        "regions": {
+                            "Face/Neck": "Normal",
+                            "Stomach": "Normal",
+                            "Bladder": "Normal",
+                            "Abd. Wall": "Normal",
+                        },
+                        "details": {
+                            "Face/Neck": {
+                                "Nuchal Fold": "Unseen",
+                                "Orbits": "Unseen",
+                                "Nose/Lips": "Unseen",
+                                "Palate": "Unseen",
+                                "Face": "Unseen",
+                            }
+                        },
+                    },
+                    "impression_head": [
+                        "Singleton IUP",
+                        "Regular fetal heart rate of 158 bpm",
+                        "Anterior placenta",
+                    ],
+                    "impression_tail": [
+                        "Nuchal translucency 3.9 mm",
+                        "Nasal bone present",
+                    ],
+                    "fluid": {"volume": "Normal"},
+                    "placenta": {"anterior_pos": 1, "amnion_seen": "Seen"},
+                    "firsttrimester": {
+                        "done": 1,
+                        "yolk_sac_pres": "Seen",
+                        "yolk_sac_size_a": 0.4,
+                        "fetal_pole": "Normal",
+                        "gest_sac_shape": "Normal",
+                    },
+                    "cvs": {
+                        "fields": {
+                            "done": 1,
+                            "trans_abd_cvs": 1,
+                            "us_guidance": 1,
+                            "villi_ob": 1,
+                            "attempts": 1,
+                            "needle_gauge": 18,
+                            "mg_of_villi": 25,
+                            "trans_plac": "Yes",
+                            "comps": "No",
+                        },
+                        "tests": ["FISH", "Karyotype", "Other"],
+                        "comment": hermione_cvs_comment(),
+                        "by": "testa",
+                    },
+                }
+            ],
+        }
+    ],
+}
+
+STORIES = [FARAH, GWENDOLYN, HERMIONE]
