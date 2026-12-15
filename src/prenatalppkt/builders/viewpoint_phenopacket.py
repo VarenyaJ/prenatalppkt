@@ -2,9 +2,9 @@
 
 One ViewPoint HL7 message describes one exam with one or more fetuses.
 This module stitches `extract_all_fetuses` output together with the
-exam-level section parses (impression, anatomy, pregnancy dating) and
-returns one `Phenopacket` per fetus. The caller decides what to do with
-fetuses that yielded no phenotypic features.
+exam-level section parses (impression, anatomy) and returns one
+`Phenopacket` per fetus. The caller decides what to do with fetuses that
+yielded no phenotypic features.
 
 GA-resolution, feature-construction, dedup, and id-formatting helpers live
 in `builders/_shared.py`, shared with the Observer builder.
@@ -20,6 +20,7 @@ from google.protobuf.timestamp_pb2 import Timestamp
 from prenatalppkt.builders._shared import (
     biometry_feature,
     dedup_by_hpo_id,
+    gestational_age_element,
     hpo_resource,
     narrative_feature,
     phenopacket_id,
@@ -27,11 +28,7 @@ from prenatalppkt.builders._shared import (
     subject_id,
 )
 from prenatalppkt.etl.extractors import viewpoint_hl7
-from prenatalppkt.etl.sections import (
-    parse_clinical_impression,
-    parse_fetal_anatomy,
-    parse_pregnancy_dating,
-)
+from prenatalppkt.etl.sections import parse_clinical_impression, parse_fetal_anatomy
 from prenatalppkt.hpo import HpoParser
 
 
@@ -58,7 +55,6 @@ def build_viewpoint_phenopacket(
     hpo_cr = hpo_parser.get_hpo_concept_recognizer()
 
     bins_by_fetus = viewpoint_hl7.extract_all_fetuses(data)
-    dating = parse_pregnancy_dating(data, "viewpoint_hl7")
     impression = parse_clinical_impression(data, "viewpoint_hl7", hpo_cr=hpo_cr)
 
     hp_resource = hpo_resource(hpo_parser)
@@ -74,7 +70,7 @@ def build_viewpoint_phenopacket(
         )
         anatomy_terms = anatomy.get("hpo_terms", [])
 
-        subject_ga = resolve_subject_ga(dating, term_bins)
+        subject_ga = resolve_subject_ga(term_bins)
         features: list[pps2.PhenotypicFeature] = [
             biometry_feature(tb) for tb in term_bins
         ]
@@ -92,11 +88,7 @@ def build_viewpoint_phenopacket(
             id=phenopacket_id(accession_id, fetus_number),
             subject=pps2.Individual(
                 id=subject_id(accession_id, fetus_number),
-                time_at_last_encounter=pps2.TimeElement(
-                    gestational_age=pps2.GestationalAge(
-                        weeks=subject_ga.weeks, days=subject_ga.days
-                    )
-                ),
+                time_at_last_encounter=gestational_age_element(subject_ga),
             ),
             phenotypic_features=features,
             meta_data=pps2.MetaData(
