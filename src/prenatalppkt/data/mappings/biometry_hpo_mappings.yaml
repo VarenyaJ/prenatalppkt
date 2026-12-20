@@ -226,7 +226,7 @@ abdominal_circumference:
     - min: 0
       max: 3
       id: "HP:6000339"
-      label: "Small fetal abdominal circumference"
+      label: "Decreased fetal abdominal circumference"
       normal: false
     - min: 3
       max: 5
