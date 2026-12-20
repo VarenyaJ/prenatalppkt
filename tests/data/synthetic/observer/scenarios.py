@@ -1142,12 +1142,7 @@ IMOGEN = {
     "history": {"gravida": 2, "s_abort": 1},
     "referring": ["specimen"],
     "hpo": [
-        (
-            "HP:0001511",
-            "Intrauterine growth retardation",
-            "fetus:1",
-            "present (all scans)",
-        ),
+        ("HP:0001511", "Fetal growth restriction", "fetus:1", "present (all scans)"),
         (
             "HP:0034223",
             "Elevated umbilical artery pulsatility",
