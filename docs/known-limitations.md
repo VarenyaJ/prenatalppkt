@@ -26,11 +26,15 @@ Values, units and centiles exist only in the feature description text. Writing e
 
 ## Exam-level text goes to every fetus
 
-The report comment and the sonographer comment belong to the whole exam. The export does not say which fetus a sentence is about, so in a twin exam every term from these two boxes goes on every fetus. The Gwendolyn Sally twins show this: the report comment says twin B lies in breech presentation, and both twins get HP:0001623 Breech presentation. Text in a fetus's own boxes (impression, anatomy and echo comments, procedure notes) goes on that fetus only. Issue: [#59](https://github.com/VarenyaJ/prenatalppkt/issues/59).
+The report comment, the sonographer comment and the fetal sections of a consult letter belong to the whole exam. The export does not say which fetus a sentence is about, so in a twin exam every term from these boxes goes on every fetus. The Gwendolyn Sally twins show this: the report comment says twin B lies in breech presentation, and both twins get HP:0001623 Breech presentation. Text in a fetus's own boxes (impression, anatomy and echo comments, procedure notes) goes on that fetus only. Issue: [#59](https://github.com/VarenyaJ/prenatalppkt/issues/59).
 
-## Maternal text is read but not written
+## Maternal, paternal and family text is read but not written
 
-Consult notes and the notes on maternal ovarian masses, fibroids and gynecologic findings describe the mother. `read_observer_text_blocks` returns them in maternal scope, and the builder never puts them on a fetus. No output holds them yet. Issue: [#30](https://github.com/VarenyaJ/prenatalppkt/issues/30).
+The notes on maternal ovarian masses, fibroids and gynecologic findings describe the mother. A consult letter is split at its headings: a fetal section ("Fetal findings:", "Findings:") is mined for the fetus, and the maternal history, father's history and family history sections get maternal, paternal and family scope. `read_observer_text_blocks` returns all of these blocks with their scope, and the builder never puts them on a fetus. No output holds them yet. Issue: [#30](https://github.com/VarenyaJ/prenatalppkt/issues/30).
+
+## Consult headings come from a fixed list
+
+The consult split knows a short list of headings. A section under a heading that is not on the list, and text under no heading, is kept in maternal scope, so it never reaches a fetus. A fetal finding or a father's history written under such a heading is therefore not mined and not tagged as paternal. Each section also ends at a blank line, so a paragraph after a blank line has no heading.
 
 ## Other
 

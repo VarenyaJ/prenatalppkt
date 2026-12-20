@@ -1,7 +1,7 @@
 """The Observer builder reads every free-text block of an export.
 
-Fetus and exam blocks reach the concept recognizer; maternal blocks never
-do. Most tests use a small recognizer that records each text it is given
+Fetus and exam blocks reach the concept recognizer; maternal, paternal and
+family blocks never do. Most tests use a small recognizer that records each text it is given
 and returns fixed terms for fixed phrases, so they test the routing, not
 the recognizer.
 """
@@ -17,7 +17,7 @@ import pytest
 from google.protobuf.timestamp_pb2 import Timestamp
 
 from prenatalppkt.builders import build_observer_phenopacket
-from prenatalppkt.etl.text_blocks import TextScope, read_observer_text_blocks
+from prenatalppkt.etl.text_blocks import FETAL_SCOPES, read_observer_text_blocks
 from prenatalppkt.hpo.hpo_cr import HpoConceptRecognizer
 from prenatalppkt.hpo.simple_term import SimpleTerm
 
@@ -38,6 +38,16 @@ NEWER_FIXTURES = [
 # routing tests only.
 SYNTHETIC_AMNIO_TERM = ("HP:9000001", "Synthetic amniocentesis marker")
 SYNTHETIC_SONOGRAPHER_TERM = ("HP:9000002", "Synthetic sonographer marker")
+
+# An invented consult letter with one section per scope. "SYNTHETIC TEST ONLY"
+# marks it as not real.
+SYNTHETIC_CONSULT = (
+    "SYNTHETIC TEST ONLY\r\r"
+    "Maternal history:\rHypothyroidism.\r\r"
+    "Paternal history:\rHypothyroidism.\r\r"
+    "Family history:\rVentricular septal defect.\r\r"
+    "Fetal findings:\rPolyhydramnios."
+)
 
 
 class RecordingRecognizer(HpoConceptRecognizer):
@@ -95,7 +105,7 @@ def test_every_fetus_and_exam_block_reaches_the_recognizer(name, now_ts):
 
     seen = [call.replace("\r", "\n") for call in calls]
     for block in blocks:
-        if block.spec.mine and block.scope is not TextScope.MATERNAL:
+        if block.spec.mine and block.scope in FETAL_SCOPES:
             assert any(block.text.strip() in call for call in seen), block.pointer
 
 
@@ -103,7 +113,7 @@ def test_every_fetus_and_exam_block_reaches_the_recognizer(name, now_ts):
 def test_maternal_blocks_never_reach_the_recognizer(name, now_ts):
     data = _load(name)
     maternal = [
-        b for b in read_observer_text_blocks(data) if b.scope is TextScope.MATERNAL
+        b for b in read_observer_text_blocks(data) if b.scope not in FETAL_SCOPES
     ]
 
     _, calls = _build_recorded(data, now_ts)
@@ -185,7 +195,7 @@ def test_farah_consult_findings_stay_off_the_fetus(hpo_parser, hpo_cr, now_ts):
     finds it there, but the fetus must not get it."""
     data = _load("Farah")
     consult = next(
-        b for b in read_observer_text_blocks(data) if b.block_id == "consult_note"
+        b for b in read_observer_text_blocks(data) if b.heading == "Maternal history"
     )
     assert "HP:0000821" in {t.hpo_id for t in hpo_cr.parse(consult.text)}
 
@@ -206,3 +216,52 @@ def test_hermione_ovarian_cyst_stays_off_the_fetus(hpo_parser, hpo_cr, now_ts):
     pps = build_observer_phenopacket(data, hpo_parser, now_ts)
 
     assert "HP:0000138" not in _features(pps[0])  # Ovarian cyst
+
+
+def test_consult_sections_are_routed_by_scope(now_ts):
+    """Invented consult on a copy of Gwendolyn Sally (twins): the fetal
+    section is exam scope and goes to both twins; the maternal, paternal and
+    family sections never reach the recognizer."""
+    data = copy.deepcopy(_load("Gwendolyn"))
+    data["consult"] = {
+        "plain_text": (
+            "SYNTHETIC TEST ONLY\r\r"
+            "Paternal history:\rSynthetic paternal marker.\r\r"
+            "Family history:\rSynthetic family marker.\r\r"
+            "Fetal findings:\rSynthetic fetal marker."
+        ),
+        "formatted_text": "",
+    }
+    phrases = {"Synthetic fetal marker": SYNTHETIC_AMNIO_TERM}
+
+    pps, calls = _build_recorded(data, now_ts, phrases)
+
+    assert "Synthetic fetal marker." in calls
+    assert not any("paternal marker" in call for call in calls)
+    assert not any("family marker" in call for call in calls)
+    assert not any("SYNTHETIC TEST ONLY" in call for call in calls)
+    for pp in pps:
+        assert _features(pp)["HP:9000001"] == "Consult note (Fetal findings)"
+
+
+def test_only_the_fetal_consult_section_reaches_the_fetus(hpo_parser, hpo_cr, now_ts):
+    """Invented consult on a copy of Imogen1 Sally, under the real
+    recognizer: the fetal section adds Polyhydramnios; the same recognizer
+    finds Hypothyroidism and a ventricular septal defect in the maternal,
+    paternal and family sections, but none of them reaches the fetus."""
+    data = copy.deepcopy(_load("Imogen1"))
+    data["consult"] = {"plain_text": SYNTHETIC_CONSULT, "formatted_text": ""}
+    kept_apart = {
+        b.heading: {t.hpo_id for t in hpo_cr.parse(b.text)}
+        for b in read_observer_text_blocks(data)
+        if b.block_id == "consult_note" and b.scope not in FETAL_SCOPES
+    }
+    assert kept_apart["Maternal history"] == {"HP:0000821"}  # Hypothyroidism
+    assert kept_apart["Paternal history"] == {"HP:0000821"}
+    assert kept_apart["Family history"] == {"HP:0001629"}  # VSD
+
+    features = _features(build_observer_phenopacket(data, hpo_parser, now_ts)[0])
+
+    assert features["HP:0001561"] == "Consult note (Fetal findings)"  # Polyhydramnios
+    assert "HP:0000821" not in features
+    assert "HP:0001629" not in features

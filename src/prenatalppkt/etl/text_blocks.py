@@ -31,15 +31,31 @@ Text handling:
 
 Blocks in maternal scope describe the mother (consult letters, ovarian
 masses, fibroids, gyn findings). Callers keep them apart from fetal findings.
+
+A consult letter is split at its headings (`etl.consult_sections`) and gives
+one block per section, each with the box's pointer, the section heading and
+the section's offset in the box text:
+
+- a fetal section ("Fetal findings reviewed:", "Findings:") is in exam
+  scope: it is about the fetus, but no structure says which one;
+- a maternal history section is in maternal scope;
+- a father's history section is in paternal scope;
+- a family history section is in family scope;
+- a section under an unknown heading, or under no heading, is in maternal
+  scope.
+
+Blocks in maternal, paternal and family scope are never fetal findings. A
+writer for a pregnancy-level record reads them by scope.
 """
 
 from __future__ import annotations
 
 import enum
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Iterator, Optional, Sequence, Union
 
+from prenatalppkt.etl.consult_sections import ConsultTopic, split_consult
 from prenatalppkt.etl.rtf import rtf_to_text
 
 
@@ -49,6 +65,20 @@ class TextScope(enum.Enum):
     EXAM = "exam"
     FETUS = "fetus"
     MATERNAL = "maternal"
+    PATERNAL = "paternal"
+    FAMILY = "family"
+
+
+#: Scopes whose text may become a fetal finding. Text in any other scope
+#: describes the mother, the father or relatives.
+FETAL_SCOPES = frozenset({TextScope.EXAM, TextScope.FETUS})
+
+_TOPIC_SCOPE = {
+    ConsultTopic.FETAL: TextScope.EXAM,
+    ConsultTopic.MATERNAL: TextScope.MATERNAL,
+    ConsultTopic.PATERNAL: TextScope.PATERNAL,
+    ConsultTopic.FAMILY: TextScope.FAMILY,
+}
 
 
 class TextKind(enum.Enum):
@@ -97,6 +127,10 @@ class TextBlockSpec:
     # Name of the section parser that already reads this box for the
     # Observer builder, or None when the builder reads it from the block.
     section_parser: Optional[str] = None
+    # True for a consult letter: the reader splits it at its headings and
+    # gives each section its own scope. The spec's own scope must then be
+    # maternal, the scope of text under no heading or an unknown one.
+    split_sections: bool = False
     steps: tuple[PathStep, ...] = field(init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
@@ -109,6 +143,8 @@ class TextBlockSpec:
                 f"{self.block_id}: scope {self.scope.value} "
                 f"does not fit path {self.path!r}"
             )
+        if self.split_sections and self.scope is not TextScope.MATERNAL:
+            raise ValueError(f"{self.block_id}: a split box must be maternal scope")
         if self.rtf_path is not None:
             rtf_steps = _parse_path(self.rtf_path)
             if rtf_steps[:-1] != steps[:-1] or not isinstance(rtf_steps[-1], str):
@@ -118,7 +154,12 @@ class TextBlockSpec:
 
 @dataclass(frozen=True)
 class TextBlock:
-    """One non-empty free-text box read from one export."""
+    """One non-empty free-text box, or one section of a split box.
+
+    For a section, `text` is a slice of the box text: it starts at `offset`,
+    and `heading` is the section heading as written (None for text under no
+    heading). For a whole box, `offset` is 0.
+    """
 
     spec: TextBlockSpec
     pointer: str
@@ -126,6 +167,9 @@ class TextBlock:
     fetus_index: Optional[int] = None
     fetus_number: Optional[int] = None
     from_rtf: bool = False
+    heading: Optional[str] = None
+    offset: int = 0
+    section_scope: Optional[TextScope] = None
 
     @property
     def block_id(self) -> str:
@@ -134,12 +178,14 @@ class TextBlock:
 
     @property
     def scope(self) -> TextScope:
-        """Whose box this is."""
-        return self.spec.scope
+        """Whose text this is: the section's scope, else the box's."""
+        return self.section_scope or self.spec.scope
 
     @property
     def label(self) -> str:
         """The box's name, used as the feature description."""
+        if self.heading:
+            return f"{self.spec.label} ({self.heading})"
         return self.spec.label
 
 
@@ -150,6 +196,7 @@ def _comment(
     label: str,
     *,
     section_parser: Optional[str] = None,
+    split_sections: bool = False,
 ) -> TextBlockSpec:
     """A `{plain_text, formatted_text}` comment object, RTF in the second."""
     return TextBlockSpec(
@@ -161,6 +208,7 @@ def _comment(
         label=label,
         mine=True,
         section_parser=section_parser,
+        split_sections=split_sections,
     )
 
 
@@ -349,8 +397,9 @@ OBSERVER_TEXT_BLOCKS: tuple[TextBlockSpec, ...] = (
         "Fetal transfusion type (other)",
         mine=False,
     ),
-    # Maternal scope: about the mother, never a fetal finding.
-    _comment("consult_note", "consult", _MATERNAL, "Consult note"),
+    # Maternal scope: about the mother, never a fetal finding. The consult
+    # letter is split at its headings; its fetal sections are exam scope.
+    _comment("consult_note", "consult", _MATERNAL, "Consult note", split_sections=True),
     TextBlockSpec(
         "adnexal_mass_description",
         "adnexa.masses[].descr",
@@ -475,44 +524,64 @@ def _fetus_number(data: dict, fetus_index: int) -> Optional[int]:
     return number if isinstance(number, int) else None
 
 
+def _box_text(
+    parent: dict, key: str, rtf_key: Optional[str]
+) -> Optional[tuple[str, str, bool]]:
+    """Return (text, key read, read from RTF) for one box, or None if empty."""
+    plain = _non_empty(parent.get(key))
+    if plain is not None:
+        return plain.replace("\r", "\n"), key, False
+    rtf = _non_empty(parent.get(rtf_key)) if rtf_key else None
+    if rtf is None:
+        return None
+    text = rtf_to_text(rtf).replace("\r", "\n").strip()
+    return (text, rtf_key, True) if text else None
+
+
+def _sections(block: TextBlock) -> list[TextBlock]:
+    """Split one consult box into one block per section."""
+    return [
+        replace(
+            block,
+            text=section.text,
+            heading=section.heading,
+            offset=section.start,
+            section_scope=_TOPIC_SCOPE[section.topic],
+        )
+        for section in split_consult(block.text)
+    ]
+
+
 def read_observer_text_blocks(
     data: dict, registry: Sequence[TextBlockSpec] = OBSERVER_TEXT_BLOCKS
 ) -> list[TextBlock]:
     """Return every non-empty registered free-text block of one export.
 
-    Blocks come in registry order, and in export order within one entry.
+    Blocks come in registry order, and in export order within one entry. A
+    box with `split_sections` gives one block per section, in letter order.
     """
     blocks: list[TextBlock] = []
     for spec in registry:
         key = spec.steps[-1]
         rtf_key = spec.rtf_path.rsplit(".", 1)[-1] if spec.rtf_path else None
         for trail, parent in _walk(data, spec.steps[:-1], ()):
-            plain = _non_empty(parent.get(key))
-            if plain is not None:
-                text = plain.replace("\r", "\n")
-                used_key, from_rtf = key, False
-            else:
-                rtf = _non_empty(parent.get(rtf_key)) if rtf_key else None
-                if rtf is None:
-                    continue
-                text = rtf_to_text(rtf).replace("\r", "\n").strip()
-                if not text:
-                    continue
-                used_key, from_rtf = rtf_key, True
+            read = _box_text(parent, key, rtf_key)
+            if read is None:
+                continue
+            text, used_key, from_rtf = read
             pointer = "".join(f"/{_pointer_token(t)}" for t in trail + (used_key,))
             fetus_index = trail[1] if spec.scope is TextScope.FETUS else None
-            blocks.append(
-                TextBlock(
-                    spec=spec,
-                    pointer=pointer,
-                    text=text,
-                    fetus_index=fetus_index,
-                    fetus_number=(
-                        _fetus_number(data, fetus_index)
-                        if fetus_index is not None
-                        else None
-                    ),
-                    from_rtf=from_rtf,
-                )
+            block = TextBlock(
+                spec=spec,
+                pointer=pointer,
+                text=text,
+                fetus_index=fetus_index,
+                fetus_number=(
+                    _fetus_number(data, fetus_index)
+                    if fetus_index is not None
+                    else None
+                ),
+                from_rtf=from_rtf,
             )
+            blocks.extend(_sections(block) if spec.split_sections else [block])
     return blocks

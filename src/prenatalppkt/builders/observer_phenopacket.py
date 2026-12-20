@@ -34,14 +34,20 @@ from prenatalppkt.etl.sections import (
     parse_estimated_fetal_weight,
     parse_fetal_anatomy,
 )
-from prenatalppkt.etl.text_blocks import TextBlock, TextScope, read_observer_text_blocks
+from prenatalppkt.etl.text_blocks import (
+    FETAL_SCOPES,
+    TextBlock,
+    TextScope,
+    read_observer_text_blocks,
+)
 from prenatalppkt.hpo import HpoParser
 
 
 def _block_needs_recognition(block: TextBlock) -> bool:
     # A box a section parser already reads is left to that parser, unless
     # only its RTF copy is filled: the section parsers read plain_text only.
-    if not block.spec.mine:
+    # Maternal, paternal and family text is never a fetal finding.
+    if not block.spec.mine or block.scope not in FETAL_SCOPES:
         return False
     return block.spec.section_parser is None or block.from_rtf
 
@@ -97,9 +103,12 @@ def build_observer_phenopacket(
 
     # Every other free-text box of the export. Exam-scope boxes go to every
     # fetus, the same as the report comment above. Fetus-scope boxes go to
-    # their own fetus only. Maternal-scope boxes (consult letters, ovarian
-    # masses, fibroids) describe the mother and are never fetal findings;
-    # read_observer_text_blocks returns them for a caller that needs them.
+    # their own fetus only. A consult letter comes split at its headings:
+    # its fetal sections are exam scope, and its maternal, paternal and
+    # family sections are never mined. Maternal-scope boxes (ovarian masses,
+    # fibroids) describe the mother and are never fetal findings either;
+    # read_observer_text_blocks returns all of them for a caller that needs
+    # them.
     text_blocks = read_observer_text_blocks(data)
     exam_block_terms = _block_terms(
         [b for b in text_blocks if b.scope is TextScope.EXAM], hpo_cr
