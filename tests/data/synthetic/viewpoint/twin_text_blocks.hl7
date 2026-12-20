@@ -1,0 +1,27 @@
+MSH|^~\&|GE|ViewPoint|Discrete||20260301120000||ORU^R01|31|P|2.4|||AL|NE||8859/15
+PID|||MRN0000031^^^MRN||Text^Sally||19900101|F|||100 Test Street^^Faketown^NY^10001^USA
+NTE|1|L|SYNTHETIC TEST ONLY. Prefers morning appointments.
+PV1||O|OB^100^1^OBWEST|||OB^100^1^OBWEST||||||||||||VISIT99031
+ORC|CN|VISIT99031^^VISIT99031|931
+OBR|1|VISIT99031|931|IMGABS1^AABBSS^^VISIT99032^Second Trimester Ultrasound|||20260301120000
+NTE|1|L|SYNTHETIC TEST ONLY. Order placed after an outside scan.
+OBX|1|DT|Exam.ExamDate^Exam date^Exam date||20260301
+OBX|2|NM|ExamOBDating.GestationalAgeDaysAgreed^Assigned GA^Assigned gestational age (days)||140^20w 0d
+OBX|3|TX|ExamAddData.ExamImpression^Impression^Impression||SYNTHETIC TEST ONLY. Dichorionic twins.~Follow-up in 4 weeks.
+OBX|4|ST|ExamOBDating.MethodOfDating^Method of dating^Selected method of dating||based on the first ultrasound exam today
+OBX|5|ST|PatientHistory.Address^Address^Address||100 Test Street Apt 2 Faketown
+OBX|6|CE|CodingDiagnosis.Description^Description^Description||O30.0^Twin pregnancy^I10
+OBX|7|TX|U_SiteNotes_F_1.FreeComment^Site comment||SYNTHETIC TEST ONLY. Twin pregnancy reviewed with the team.
+OBX|8|ST|Fetus.Identifier^Fetus Identifier|Fetus1|A
+OBX|9|NM|SkullFetus.HeadCircumference^HC|Fetus1|175^175.0|mm&millimeters^mm&millimeters
+OBX|10|NM|SkullFetus.VP_HeadCircumference_GA|Fetus1|140^20w 0d|d&weeks_days^fmt&formatted
+OBX|11|NM|SkullFetus.VP_HeadCircumference_Percentile|Fetus1|50^50%|%&percent^fmt&formatted
+OBX|12|ST|SkullFetus.HeadShapeDetails^Head shape|Fetus1|SYNTHETIC TEST ONLY. Lemon-shaped skull
+OBX|13|ST|Fetus.Identifier^Fetus Identifier|Fetus2|B
+OBX|14|NM|SkullFetus.HeadCircumference^HC|Fetus2|172^172.0|mm&millimeters^mm&millimeters
+OBX|15|NM|SkullFetus.VP_HeadCircumference_GA|Fetus2|139^19w 6d|d&weeks_days^fmt&formatted
+OBX|16|NM|SkullFetus.VP_HeadCircumference_Percentile|Fetus2|45^45%|%&percent^fmt&formatted
+OBX|17|FT|HeartFetus.HeartDetails^Heart|Fetus2|SYNTHETIC TEST ONLY. Echogenic focus\.br\in the left ventricle \T\ normal rhythm.
+OBX|18|ST|GastrointestinalTractFetus.GastrointestinalTractAppearance^GI tract appearance|Fetus2|abnormal
+NTE|1|L|SYNTHETIC TEST ONLY. Bright bowel on this twin.
+OBX|19|ST|SiteFormFetus.NewRemarks^New remarks|Fetus2|SYNTHETIC TEST ONLY. Polyhydramnios around this twin.
