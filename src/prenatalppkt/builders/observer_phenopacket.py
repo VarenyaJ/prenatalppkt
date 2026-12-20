@@ -2,9 +2,10 @@
 
 One Observer JSON file describes one exam with one or more fetuses. This
 module stitches `extract_all_fetuses` output together with the exam-level
-section parses (impression, anatomy, EFW) and returns one `Phenopacket`
-per fetus. The caller decides what to do with fetuses that yielded no
-phenotypic features (UNKNOWN scan type, missing biometry).
+section parses (impression, anatomy, EFW) and the other free-text blocks
+of `etl.text_blocks`, and returns one `Phenopacket` per fetus. The caller
+decides what to do with fetuses that yielded no phenotypic features
+(UNKNOWN scan type, missing biometry).
 
 GA-resolution, feature-construction, dedup, and id-formatting helpers live
 in `builders/_shared.py`, shared with the ViewPoint builder.
@@ -33,7 +34,25 @@ from prenatalppkt.etl.sections import (
     parse_estimated_fetal_weight,
     parse_fetal_anatomy,
 )
+from prenatalppkt.etl.text_blocks import TextBlock, TextScope, read_observer_text_blocks
 from prenatalppkt.hpo import HpoParser
+
+
+def _block_needs_recognition(block: TextBlock) -> bool:
+    # A box a section parser already reads is left to that parser, unless
+    # only its RTF copy is filled: the section parsers read plain_text only.
+    if not block.spec.mine:
+        return False
+    return block.spec.section_parser is None or block.from_rtf
+
+
+def _block_terms(blocks: list[TextBlock], hpo_cr) -> list[tuple[str, object]]:
+    return [
+        (block.label, term)
+        for block in blocks
+        if _block_needs_recognition(block)
+        for term in hpo_cr.parse(block.text)
+    ]
 
 
 def build_observer_phenopacket(
@@ -76,6 +95,16 @@ def build_observer_phenopacket(
     hp_resource = hpo_resource(hpo_parser)
     impression_terms = impression.get("hpo_terms", [])
 
+    # Every other free-text box of the export. Exam-scope boxes go to every
+    # fetus, the same as the report comment above. Fetus-scope boxes go to
+    # their own fetus only. Maternal-scope boxes (consult letters, ovarian
+    # masses, fibroids) describe the mother and are never fetal findings;
+    # read_observer_text_blocks returns them for a caller that needs them.
+    text_blocks = read_observer_text_blocks(data)
+    exam_block_terms = _block_terms(
+        [b for b in text_blocks if b.scope is TextScope.EXAM], hpo_cr
+    )
+
     phenopackets: list[pps2.Phenopacket] = []
     for fetus_index, fetus_data in enumerate(data.get("fetuses", [])):
         fetus_number = fetus_data.get("fetus", {}).get("fetus_number", 1)
@@ -101,6 +130,13 @@ def build_observer_phenopacket(
             )
         for term in anatomy_terms:
             features.append(narrative_feature(term, "Fetal anatomy", subject_ga))
+        # Text blocks come after the section parsers, so where a block
+        # repeats a term they already found, dedup keeps their feature.
+        fetus_block_terms = _block_terms(
+            [b for b in text_blocks if b.fetus_index == fetus_index], hpo_cr
+        )
+        for label, term in exam_block_terms + fetus_block_terms:
+            features.append(narrative_feature(term, label, subject_ga))
         features = dedup_by_hpo_id(features)
 
         pp = pps2.Phenopacket(

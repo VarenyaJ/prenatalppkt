@@ -24,6 +24,14 @@ Normal head circumference, biparietal diameter and occipitofrontal diameter map 
 
 Values, units and centiles exist only in the feature description text. Writing every value as a Phenopacket Measurement, with the same source text as the feature, keeps the exact numbers. Issue: [#39](https://github.com/VarenyaJ/prenatalppkt/issues/39).
 
+## Exam-level text goes to every fetus
+
+The report comment and the sonographer comment belong to the whole exam. The export does not say which fetus a sentence is about, so in a twin exam every term from these two boxes goes on every fetus. The Gwendolyn Sally twins show this: the report comment says twin B lies in breech presentation, and both twins get HP:0001623 Breech presentation. Text in a fetus's own boxes (impression, anatomy and echo comments, procedure notes) goes on that fetus only. Issue: [#59](https://github.com/VarenyaJ/prenatalppkt/issues/59).
+
+## Maternal text is read but not written
+
+Consult notes and the notes on maternal ovarian masses, fibroids and gynecologic findings describe the mother. `read_observer_text_blocks` returns them in maternal scope, and the builder never puts them on a fetus. No output holds them yet. Issue: [#30](https://github.com/VarenyaJ/prenatalppkt/issues/30).
+
 ## Other
 
 - Out-of-date links and counts in the docs, and no tagged release yet: [#45](https://github.com/VarenyaJ/prenatalppkt/issues/45).
