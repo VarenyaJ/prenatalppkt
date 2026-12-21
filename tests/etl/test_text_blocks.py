@@ -17,6 +17,10 @@ from prenatalppkt.etl.text_blocks import (
     TextScope,
     read_observer_text_blocks,
 )
+from prenatalppkt.etl.text_discovery import (
+    OBSERVER_STRUCTURED_STRING_PATHS,
+    is_identity_path,
+)
 
 DATA_DIR = Path(__file__).parent.parent / "data"
 
@@ -101,36 +105,6 @@ EXPECTED_BLOCKS = {
     },
 }
 
-# String fields that hold names, menu choices or labels, not typed text.
-STRUCTURED_STRING_PATHS = frozenset(
-    {
-        "adnexa.masses[].colr_dop",
-        "exam.examHL7Orders[].order_descr",
-        "exam.examReferring[].name",
-        "exam.scope_name",
-        "exam.site_name",
-        "fetuses[].amniocentesis.amniocentesis.fluid_char",
-        "fetuses[].amniocentesis.performed_by.name",
-        "fetuses[].anatomy[].detail[].label",
-        "fetuses[].anatomy[].main.anat_state",
-        "fetuses[].anatomy[].main.label",
-        "fetuses[].efws[].label",
-        "fetuses[].fbscvs.cvs_performed_by.name",
-        "fetuses[].fetal_echo_anatomy[].main.label",
-        "fetuses[].fetus.fetus_growth",
-        "fetuses[].fetus.heart_movement_seen",
-        "fetuses[].measurements[].label",
-        "fetuses[].placenta.previa",
-        "fetuses[].ratios[].label",
-        "fetuses[].ratios[].range",
-        "finalize.attendingMD.name",
-        "finalize.examinerOne.name",
-        "finalize.examinerTwo.name",
-        "finalize.probes[].label",
-        "uterus.fibroid[].color_doppler",
-    }
-)
-
 
 def _load(name: str) -> dict:
     return json.loads((DATA_DIR / name).read_text())
@@ -180,14 +154,17 @@ def test_every_free_text_block_in_the_newer_fixtures_is_found(name):
 
 @pytest.mark.parametrize("fixture", ALL_FIXTURES)
 def test_no_typed_text_field_is_left_out_of_the_registry(fixture):
-    """Any string with a space at a path that is neither registered nor a
-    known structured field fails here, so a new text box is not missed."""
+    """Any string with a space at a path that is neither registered, nor a
+    known structured field, nor an identity field fails here, so a new text
+    box is not missed. The structured and identity lists are the ones text
+    discovery uses."""
     patterns = _registry_patterns()
     missed = {
         path
         for path, value in _strings(_load(fixture))
         if value.strip() and re.search(r"\s", value.strip())
-        if path not in STRUCTURED_STRING_PATHS
+        if path not in OBSERVER_STRUCTURED_STRING_PATHS
+        if not is_identity_path(path)
         if not any(p.match(path) for p in patterns)
     }
     assert missed == set()
