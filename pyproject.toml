@@ -85,7 +85,7 @@ bugtracker = "https://github.com/VarenyaJ/prenatalppkt/issues"
 packages.find = { where = ["src"] }
 
 [tool.setuptools.package-data]
-prenatalppkt = ["data/mappings/*.yaml", "data/mappings/README.md"]
+prenatalppkt = ["data/mappings/*.yaml", "data/mappings/*.tsv", "data/mappings/README.md"]
 
 [tool.setuptools_scm]
 version_file = "src/prenatalppkt/_version.py"
