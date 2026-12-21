@@ -581,7 +581,8 @@ class TestObserverCorpus:
 
     EXPECTED: ClassVar[dict[str, tuple[int, set[str]]]] = {
         "Apple_Sally_pretty.json": (4, set()),
-        "Blue_Sally_pretty.json": (5, {"HC"}),
+        # HC at the 5.1st percentile is inside the HP:0020305 normal range.
+        "Blue_Sally_pretty.json": (5, set()),
         "Charm_Sally_pretty.json": (5, {"BPD"}),
         "Eclair_Sally_pretty.json": (4, set()),
     }

@@ -45,8 +45,8 @@ class TestBiometryMeasurement:
         """Test all_values returns all standard names."""
         values = BiometryMeasurement.all_values()
         assert isinstance(values, set)
-        # 8 T2/T3 + 2 T1 (CRL, NT) + 11 newly-recognized labels
-        assert len(values) == 21
+        # 8 T2/T3 + 2 T1 (CRL, NT) + 11 newly-recognized labels + TC
+        assert len(values) == 22
         assert "HC" in values
         assert "BPD" in values
         assert "Femur" in values
@@ -63,6 +63,7 @@ class TestBiometryMeasurement:
         assert "Lateral Vent right" in values
         assert "Biorbit" in values
         assert "Mean Gest Sac" in values
+        assert "TC" in values
 
 
 class TestSectionHeader:

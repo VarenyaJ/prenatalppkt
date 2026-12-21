@@ -15,9 +15,9 @@ The library defaults to **INTERGROWTH-21st** but supports both.
   - **Z-score:** `(observed_value - mean) / sd`
   - **Percentile:** convert z-score to percentile via cumulative normal distribution.
 4. Apply thresholds to infer ontology terms:
-  - `< 3rd percentile` -> Microcephaly (HP:0000252)
-  - `> 97th percentile` -> Macrocephaly (HP:0000256)
-  - Otherwise, no abnormal HPO term.
+  - `< 3rd percentile` -> Decreased fetal head circumference (HP:0020306)
+  - `> 97th percentile` -> Increased fetal head circumference (HP:0020307)
+  - Otherwise, Abnormal fetal head circumference (HP:0020305) is excluded.
 
 ## Extensions
 - Supports multiple biometric measures (BPD, AC, FL, OFD, EFW).
