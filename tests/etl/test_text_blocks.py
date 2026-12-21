@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 
 from prenatalppkt.etl.text_blocks import (
+    FETAL_SCOPES,
     OBSERVER_TEXT_BLOCKS,
     TextBlockSpec,
     TextKind,
@@ -29,7 +30,8 @@ EXPECTED_BLOCKS = {
         ("general_comment", None): 1,
         ("sonographer_comment", None): 1,
         ("exam_indication", None): 1,
-        ("consult_note", None): 1,
+        # One block per consult section (see test_consult_is_split_by_scope).
+        ("consult_note", None): 7,
         ("fetus_impression", 0): 1,
         ("fetus_anatomy_text", 0): 1,
         ("fetus_echo_text", 0): 1,
@@ -84,7 +86,7 @@ EXPECTED_BLOCKS = {
         ("general_comment", None): 1,
         ("sonographer_comment", None): 1,
         ("exam_indication", None): 2,
-        ("consult_note", None): 1,
+        ("consult_note", None): 4,
         ("fetus_impression", 0): 1,
         ("fetus_anatomy_text", 0): 1,
         ("anatomy_anomaly", 0): 1,
@@ -93,7 +95,7 @@ EXPECTED_BLOCKS = {
     "Kalina": {
         ("general_comment", None): 1,
         ("exam_indication", None): 3,
-        ("consult_note", None): 1,
+        ("consult_note", None): 4,
         ("fetus_impression", 0): 1,
         ("fetus_anatomy_text", 0): 1,
     },
@@ -215,9 +217,14 @@ def test_pointers_resolve_and_text_keeps_offsets(fixture):
         if block.from_rtf:
             assert block.pointer.endswith("/formatted_text")
             assert value.startswith("{\\rtf")
+        elif block.heading is not None or block.section_scope is not None:
+            # A section of a split box: a slice of the box text at its offset.
+            whole = value.replace("\r", "\n")
+            assert whole[block.offset : block.offset + len(block.text)] == block.text
         else:
             # One \n for each \r, so an offset into the text is an offset
             # into the export's value.
+            assert block.offset == 0
             assert block.text == value.replace("\r", "\n")
             assert len(block.text) == len(value)
 
@@ -280,7 +287,7 @@ def test_maternal_blocks_are_tagged_maternal():
     farah = read_observer_text_blocks(_load("Farah_Sally_pretty.json"))
     hermione = read_observer_text_blocks(_load("Hermione_Sally_pretty.json"))
 
-    consult = next(b for b in farah if b.block_id == "consult_note")
+    consult = next(b for b in farah if b.heading == "Maternal history")
     mass = next(b for b in hermione if b.block_id == "adnexal_mass_description")
 
     for block in (consult, mass):
@@ -376,4 +383,96 @@ def test_registry_rejects_malformed_paths():
             "x",
             True,
             rtf_path="finalize.formatted_text",
+        )
+
+
+def test_consult_is_split_by_scope():
+    """Farah Sally's consult letter: the fetal section is exam scope, the
+    family history is family scope, and the rest is maternal."""
+    blocks = read_observer_text_blocks(_load("Farah_Sally_pretty.json"))
+    consult = [b for b in blocks if b.block_id == "consult_note"]
+
+    assert [(b.heading, b.scope) for b in consult] == [
+        (None, TextScope.MATERNAL),
+        ("Reason for visit", TextScope.MATERNAL),
+        ("Maternal history", TextScope.MATERNAL),
+        ("Family history", TextScope.FAMILY),
+        ("Fetal findings reviewed", TextScope.EXAM),
+        ("Discussion", TextScope.MATERNAL),
+        ("Plan", TextScope.MATERNAL),
+    ]
+    fetal = consult[4]
+    assert fetal.label == "Consult note (Fetal findings reviewed)"
+    assert fetal.pointer == "/consult/plain_text"
+    assert fetal.text.startswith("1. Left lateral ventricle 11.0 mm")
+    assert all(b.fetus_index is None for b in consult)
+
+
+def test_joy_paternal_paragraph_without_heading_stays_maternal():
+    """Joy Sally's consult names the father's brother's clubfoot in a
+    paragraph with no heading: it is kept in maternal scope, not fetal."""
+    blocks = read_observer_text_blocks(_load("Joy_Sally_pretty.json"))
+    consult = [b for b in blocks if b.block_id == "consult_note"]
+
+    uncle = next(b for b in consult if "brother treated for clubfoot" in b.text)
+    findings = next(b for b in consult if b.heading == "Findings")
+    assert uncle.scope is TextScope.MATERNAL
+    assert findings.scope is TextScope.EXAM
+    assert findings.text == "bilateral clubfoot; otherwise normal anatomy at 19 weeks."
+
+
+def test_paternal_and_family_sections_are_tagged():
+    data = {
+        "consult": {
+            "plain_text": (
+                "SYNTHETIC TEST ONLY\r\r"
+                "Paternal history:\rFather has synthetic condition A.\r\r"
+                "Family history:\rAunt has synthetic condition B.\r\r"
+                "Fetal findings:\rSynthetic fetal finding C."
+            ),
+            "formatted_text": "",
+        }
+    }
+
+    blocks = read_observer_text_blocks(data)
+
+    assert [(b.heading, b.scope, b.text) for b in blocks] == [
+        (None, TextScope.MATERNAL, "SYNTHETIC TEST ONLY"),
+        ("Paternal history", TextScope.PATERNAL, "Father has synthetic condition A."),
+        ("Family history", TextScope.FAMILY, "Aunt has synthetic condition B."),
+        ("Fetal findings", TextScope.EXAM, "Synthetic fetal finding C."),
+    ]
+    assert [b.scope in FETAL_SCOPES for b in blocks] == [False, False, False, True]
+
+
+def test_rtf_only_consult_is_split_too():
+    """Joy Sally's consult with plain_text emptied is read from its RTF copy
+    and still split at its headings."""
+    data = _load("Joy_Sally_pretty.json")
+    data["consult"]["plain_text"] = ""
+
+    consult = [
+        b for b in read_observer_text_blocks(data) if b.block_id == "consult_note"
+    ]
+
+    assert all(b.from_rtf for b in consult)
+    assert all(b.pointer == "/consult/formatted_text" for b in consult)
+    assert [(b.heading, b.scope) for b in consult] == [
+        (None, TextScope.MATERNAL),
+        ("Findings", TextScope.EXAM),
+        (None, TextScope.MATERNAL),
+        ("Choices reviewed", TextScope.MATERNAL),
+    ]
+
+
+def test_only_a_maternal_box_may_be_split():
+    with pytest.raises(ValueError, match="split box must be maternal"):
+        TextBlockSpec(
+            "bad",
+            "finalize.generalComment.plain_text",
+            TextScope.EXAM,
+            TextKind.NARRATIVE,
+            "x",
+            True,
+            split_sections=True,
         )
