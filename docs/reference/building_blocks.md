@@ -187,7 +187,7 @@ Public function:
 
 | Name | Kind | Meaning |
 |---|---|---|
-| `build_observer_phenopacket(data, hpo_parser, created_at, accession_id=None)` | function | Builds one Phenopacket per fetus from Observer JSON |
+| `build_observer_phenopacket(data, hpo_parser, created_at, accession_id=None, termination_ga_by_fetus=None)` | function | Builds one Phenopacket per fetus from Observer JSON |
 
 This module imports its GA-resolution, feature-construction, dedup, and
 id-formatting logic from `builders._shared` above rather than defining its
@@ -200,3 +200,23 @@ Plain meaning:
 > findings - the anatomy section parser is called once per fetus, keyed by
 > that fetus's own list position, not once for the whole exam.
 
+### Termination of pregnancy
+
+`build_observer_phenopacket` and `build_viewpoint_phenopacket` take an
+optional `termination_ga_by_fetus`: a map from fetus number to the
+`GestationalAge` at which the pregnancy of that fetus was terminated. Neither
+export holds this field, so the caller supplies it. Each fetus in the map
+gets this subject vital status:
+
+```json
+"vitalStatus": {
+  "status": "DECEASED",
+  "timeOfDeath": {"gestationalAge": {"weeks": 27, "days": 2}},
+  "causeOfDeath": {"id": "HP:0030449", "label": "Therapeutic abortion"}
+}
+```
+
+The cause of death is the termination, not the disease behind it. A disease
+belongs in the Phenopacket's `diseases`, and the builders add none. A fetus
+number that the exam does not have raises `ValueError`. Fetuses not in the
+map get no vital status.
