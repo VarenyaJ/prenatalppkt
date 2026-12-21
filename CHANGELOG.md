@@ -4,6 +4,10 @@ Changes that alter the output of the converters. The newest change is first.
 
 ## Unreleased
 
+### Termination of pregnancy
+
+`build_observer_phenopacket` and `build_viewpoint_phenopacket` take a new optional keyword, `termination_ga_by_fetus` (fetus number -> `GestationalAge`). Each fetus in it gets `vitalStatus` with `status: DECEASED`, `timeOfDeath` as a gestational age and `causeOfDeath` HP:0030449 Therapeutic abortion. Nothing else in the Phenopacket changes. Without the keyword the output is the same as before. Neither export has a field for the pregnancy outcome, so the caller supplies it.
+
 ### Ratio findings
 
 The Observer and ViewPoint builders now add a phenotypic feature for each fetal ratio that two measurements of the same fetus in the same exam allow:
