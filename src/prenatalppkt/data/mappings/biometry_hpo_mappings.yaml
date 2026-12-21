@@ -1083,6 +1083,58 @@ biorbital_diameter:
       label: "Hypertelorism"
       normal: false
 
+thoracic_circumference:
+  loinc:
+    # Checked against the NLM Clinical Tables LOINC search: 11988-3
+    # "Fetal Thorax Circumference US".
+    id: "LOINC:11988-3"
+    label: "Fetal Thorax Circumference US"
+  # HP:0020407 "Reduced fetal thoracic circumference" is defined as below
+  # the 5th percentile. HPO has no term for a large fetal thoracic
+  # circumference, so every bin at or above the 5th percentile excludes
+  # the reduced term itself and claims nothing about other chest findings.
+  bins:
+    - min: 0
+      max: 3
+      id: "HP:0020407"
+      label: "Reduced fetal thoracic circumference"
+      normal: false
+    - min: 3
+      max: 5
+      id: "HP:0020407"
+      label: "Reduced fetal thoracic circumference"
+      normal: false
+    - min: 5
+      max: 10
+      id: "HP:0020407"
+      label: "Reduced fetal thoracic circumference"
+      normal: true
+    - min: 10
+      max: 50
+      id: "HP:0020407"
+      label: "Reduced fetal thoracic circumference"
+      normal: true
+    - min: 50
+      max: 90
+      id: "HP:0020407"
+      label: "Reduced fetal thoracic circumference"
+      normal: true
+    - min: 90
+      max: 95
+      id: "HP:0020407"
+      label: "Reduced fetal thoracic circumference"
+      normal: true
+    - min: 95
+      max: 97
+      id: "HP:0020407"
+      label: "Reduced fetal thoracic circumference"
+      normal: true
+    - min: 97
+      max: 100
+      id: "HP:0020407"
+      label: "Reduced fetal thoracic circumference"
+      normal: true
+
 # TODO(@VarenyaJ): Mean Gest Sac (BiometryMeasurement.MEAN_GESTATIONAL_SAC,
 # LOINC code real and verified: LOINC:11850-5 "Gestational sac Mean
 # diameter US") is deliberately NOT mapped here. hp.json has no term for
