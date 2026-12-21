@@ -226,7 +226,7 @@ abdominal_circumference:
     - min: 0
       max: 3
       id: "HP:6000339"
-      label: "Small fetal abdominal circumference"
+      label: "Decreased fetal abdominal circumference"
       normal: false
     - min: 3
       max: 5
@@ -331,13 +331,13 @@ crown_rump_length:
   bins:
     - min: 0
       max: 3
-      id: "HP:0001511" # IUGR
-      label: "Intrauterine growth retardation"
+      id: "HP:0001511" # FGR
+      label: "Fetal growth restriction"
       normal: false
     - min: 3
       max: 5
-      id: "HP:0001511" # TODO: more specific T1-IUGR term if one exists
-      label: "Intrauterine growth retardation"
+      id: "HP:0001511" # TODO: more specific T1-FGR term if one exists
+      label: "Fetal growth restriction"
       normal: false
     - min: 5
       max: 10
