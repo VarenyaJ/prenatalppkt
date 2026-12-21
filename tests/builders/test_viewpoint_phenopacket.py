@@ -149,9 +149,9 @@ def test_single_fetus_fixture_complete_findings(hpo_parser, now_ts):
     pp = pps[0]
     hpo_ids = {pf.type.id for pf in pp.phenotypic_features}
     assert hpo_ids == {
-        "HP:0034207",  # Abnormal fetal gastrointestinal system morphology (AC, normal)
+        "HP:0020303",  # Abnormal fetal abdominal circumference (AC, normal)
         "HP:0002823",  # Abnormal femur morphology (Femur, normal)
-        "HP:0000240",  # Abnormality of skull size (HC, normal)
+        "HP:0020305",  # Abnormal fetal head circumference (HC, normal)
         "HP:0001507",  # Growth abnormality (CRL, normal)
     }
     assert all(pf.excluded for pf in pp.phenotypic_features)
@@ -170,9 +170,9 @@ def test_discrete_hl7_sample_fixture_complete_findings(hpo_parser, now_ts):
     pp = pps[0]
     hpo_ids = {pf.type.id for pf in pp.phenotypic_features}
     assert hpo_ids == {
-        "HP:0034207",  # Abnormal fetal gastrointestinal system morphology (AC, normal)
+        "HP:0020303",  # Abnormal fetal abdominal circumference (AC, normal)
         "HP:0002823",  # Abnormal femur morphology (Femur, normal)
-        "HP:0000240",  # Abnormality of skull size (HC, normal)
+        "HP:0020305",  # Abnormal fetal head circumference (HC, normal)
         "HP:0001507",  # Growth abnormality (CRL, normal)
     }
     assert all(pf.excluded for pf in pp.phenotypic_features)
@@ -181,9 +181,8 @@ def test_discrete_hl7_sample_fixture_complete_findings(hpo_parser, now_ts):
 def test_full_exam_fixture_has_biometry_and_anatomy_features(hpo_parser, now_ts):
     """End-to-end on a fixture with both biometry and the 16 anatomy fields.
 
-    HC and BPD share HP:0000240 ("Abnormality of skull size"), so the
-    existing HPO-id dedup collapses them to one - the same dedup
-    behavior Observer's builder already has, not something new here.
+    HC and BPD each have their own fetal term, so both survive the
+    HPO-id dedup.
     """
     data = (DATA_DIR / "viewpoint_hl7_full_exam_test.txt").read_text()
 

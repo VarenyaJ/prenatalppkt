@@ -142,6 +142,26 @@ class TestBinsAgreeWithCutoffs:
         assert _KNOWN_MISMATCHES <= found
 
 
+class TestDefinitionBoundBins:
+    """For these measurements the bins follow the HPO definitions exactly: a
+    bin inside a percentile cutoff reports an observed term, and every other
+    bin excludes the general term."""
+
+    _MEASUREMENTS = ("HC", "BPD", "AC", "OFD", "TC")
+
+    @pytest.mark.parametrize("name", _MEASUREMENTS)
+    def test_bins_follow_the_definitions(self, name):
+        raw = yaml.safe_load((MAPPINGS_DIR / "biometry_hpo_mappings.yaml").read_text())
+        cutoffs = [
+            c
+            for c in FETAL_CUTOFFS
+            if c.kind is CutoffKind.PERCENTILE and c.measurement == name
+        ]
+        for bin_ in raw[REGISTRY[name].yaml_key]["bins"]:
+            inside = any(TestBinsAgreeWithCutoffs._inside(bin_, c) for c in cutoffs)
+            assert bin_["normal"] is not inside, (name, bin_["min"], bin_["max"])
+
+
 class TestIsMet:
     def _cutoff(self, finding):
         return next(c for c in FETAL_CUTOFFS if c.finding == finding)

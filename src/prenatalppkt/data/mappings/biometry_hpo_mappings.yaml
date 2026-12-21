@@ -8,14 +8,13 @@
 # of its descendants. A normal-bin term should therefore describe only the size
 # that the measurement checks. Several normal-bin terms below describe a whole
 # structure or system instead, for example HP:0002823 "Abnormal femur
-# morphology" for femur length or HP:0034207 "Abnormal fetal gastrointestinal
-# system morphology" for abdominal circumference. A normal value then also rules
-# out findings it says nothing about, such as femoral bowing or an echogenic
-# bowel. These bins need a size-specific term (for example HP:6001418 "Abnormal
-# fetal femur length") or no excluded term, after clinical review. Head
-# circumference, biparietal diameter and occipitofrontal diameter also share one
-# normal-bin term, so only one of them survives deduplication. See
-# docs/known-limitations.md.
+# morphology" for femur length. A normal value then also rules out findings it
+# says nothing about, such as femoral bowing. These bins need a size-specific
+# term (for example HP:6001418 "Abnormal fetal femur length") or no excluded
+# term, after clinical review. Head circumference, biparietal diameter,
+# abdominal circumference, occipitofrontal diameter and thoracic circumference
+# already use fetal size-specific terms. Their bins follow the cutoffs in
+# fetal_cutoffs.tsv. See docs/known-limitations.md.
 
 # "(0,3)": lower_extreme_term,
 # "(3,5)": lower_term,
@@ -84,92 +83,98 @@ head_circumference:
   loinc:
     id: "LOINC:11984-2"
     label: "Fetal Head Circumference US"
+  # Fetal terms. HP:0020305 defines an abnormal fetal head circumference
+  # as below the 3rd or above the 97th percentile, so the bins from the
+  # 3rd to the 97th percentile exclude HP:0020305 (see fetal_cutoffs.tsv).
   bins:
     - min: 0
       max: 3
-      id: "HP:0000252"
-      label: "Microcephaly"
+      id: "HP:0020306"
+      label: "Decreased fetal head circumference"
       normal: false
     - min: 3
       max: 5
-      id: "HP:0040195"
-      label: "Decreased head circumference"
-      normal: false
+      id: "HP:0020305"
+      label: "Abnormal fetal head circumference"
+      normal: true
     - min: 5
       max: 10
-      id: "HP:0000240"
-      label: "Abnormality of skull size"
-      normal: false
+      id: "HP:0020305"
+      label: "Abnormal fetal head circumference"
+      normal: true
     - min: 10
       max: 50
-      id: "HP:0000240"
-      label: "Abnormality of skull size"
+      id: "HP:0020305"
+      label: "Abnormal fetal head circumference"
       normal: true
     - min: 50
       max: 90
-      id: "HP:0000240"
-      label: "Abnormality of skull size"
+      id: "HP:0020305"
+      label: "Abnormal fetal head circumference"
       normal: true
     - min: 90
       max: 95
-      id: "HP:0000240"
-      label: "Abnormality of skull size"
-      normal: false
+      id: "HP:0020305"
+      label: "Abnormal fetal head circumference"
+      normal: true
     - min: 95
       max: 97
-      id: "HP:0040194"
-      label: "Increased head circumference"
-      normal: false
+      id: "HP:0020305"
+      label: "Abnormal fetal head circumference"
+      normal: true
     - min: 97
       max: 100
-      id: "HP:0000256"
-      label: "Macrocephaly"
+      id: "HP:0020307"
+      label: "Increased fetal head circumference"
       normal: false
 
 biparietal_diameter:
   loinc:
     id: "LOINC:11820-8"
     label: "Fetal Head Diameter.biparietal US Active"
+  # Fetal terms. HP:6001417 gives the expected range as the 10th to the
+  # 90th percentile, with HP:0020259 below the 3rd and HP:0020260 above
+  # the 97th percentile (see fetal_cutoffs.tsv).
   bins:
     - min: 0
       max: 3
-      id: "HP:0011451"
-      label: "Primary microcephaly"
+      id: "HP:0020259"
+      label: "Decreased biparietal diameter"
       normal: false
     - min: 3
       max: 5
-      id: "HP:0000240" # Need a specific HPO ID & Term here
-      label: "Abnormality of skull size" # Need a specific HPO ID & Term here
+      id: "HP:6001417"
+      label: "Abnormal biparietal diameter"
       normal: false
     - min: 5
       max: 10
-      id: "HP:0000240"
-      label: "Abnormality of skull size"
+      id: "HP:6001417"
+      label: "Abnormal biparietal diameter"
       normal: false
     - min: 10
       max: 50
-      id: "HP:0000240"
-      label: "Abnormality of skull size"
+      id: "HP:6001417"
+      label: "Abnormal biparietal diameter"
       normal: true
     - min: 50
       max: 90
-      id: "HP:0000240"
-      label: "Abnormality of skull size"
+      id: "HP:6001417"
+      label: "Abnormal biparietal diameter"
       normal: true
     - min: 90
       max: 95
-      id: "HP:0000240"
-      label: "Abnormality of skull size"
+      id: "HP:6001417"
+      label: "Abnormal biparietal diameter"
       normal: false
     - min: 95
       max: 97
-      id: "HP:0000240" # Need a specific HPO ID & Term here
-      label: "Abnormality of skull size" # Need a specific HPO ID & Term here
+      id: "HP:6001417"
+      label: "Abnormal biparietal diameter"
       normal: false
     - min: 97
       max: 100
-      id: "HP:0004488"
-      label: "Macrocephaly at birth"
+      id: "HP:0020260"
+      label: "Increased biparietal diameter"
       normal: false
 
 femur_length:
@@ -222,6 +227,9 @@ abdominal_circumference:
   loinc:
     id: "LOINC:11979-2"
     label: "Fetal Abdomen Circumference US"
+  # Fetal terms. HP:0020303 defines an abnormal fetal abdominal
+  # circumference as below the 10th or above the 90th percentile (see
+  # fetal_cutoffs.tsv).
   bins:
     - min: 0
       max: 3
@@ -230,84 +238,86 @@ abdominal_circumference:
       normal: false
     - min: 3
       max: 5
-      id: "HP:0034207" # Need a specific HPO ID & Term here
-      label: "Abnormal fetal gastrointestinal system morphology" # Need a specific HPO ID & Term here
+      id: "HP:6000339"
+      label: "Decreased fetal abdominal circumference"
       normal: false
     - min: 5
       max: 10
-      id: "HP:0034207"
-      label: "Abnormal fetal gastrointestinal system morphology"
+      id: "HP:6000339"
+      label: "Decreased fetal abdominal circumference"
       normal: false
     - min: 10
       max: 50
-      id: "HP:0034207"
-      label: "Abnormal fetal gastrointestinal system morphology"
+      id: "HP:0020303"
+      label: "Abnormal fetal abdominal circumference"
       normal: true
     - min: 50
       max: 90
-      id: "HP:0034207"
-      label: "Abnormal fetal gastrointestinal system morphology"
+      id: "HP:0020303"
+      label: "Abnormal fetal abdominal circumference"
       normal: true
     - min: 90
       max: 95
-      id: "HP:0034207"
-      label: "Abnormal fetal gastrointestinal system morphology"
+      id: "HP:0020304"
+      label: "Increased fetal abdominal circumference"
       normal: false
     - min: 95
       max: 97
-      id: "HP:0034207" # Need a specific HPO ID & Term here
-      label: "Abnormal fetal gastrointestinal system morphology" # Need a specific HPO ID & Term here
+      id: "HP:0020304"
+      label: "Increased fetal abdominal circumference"
       normal: false
     - min: 97
       max: 100
-      id: "HP:0034207" # Need a specific HPO ID & Term here
-      label: "Abnormal fetal gastrointestinal system morphology" # Need a specific HPO ID & Term here
+      id: "HP:0020304"
+      label: "Increased fetal abdominal circumference"
       normal: false
 
 occipitofrontal_diameter:
   loinc:
     id: "LOINC:11851-3"
     label: "Fetal Head Diameter.occipito-frontal US"
+  # Fetal terms. HP:0020297 gives the expected range as the 3rd to the
+  # 97th percentile (see fetal_cutoffs.tsv).
   bins:
     - min: 0
       max: 3
-      id: "HP:0000240" # Need a specific HPO ID & Term here
-      label: "Abnormality of skull size" # Need a specific HPO ID & Term here
+      id: "HP:0020298"
+      label: "Decreased occipitofrontal diameter"
       normal: false
     - min: 3
       max: 5
-      id: "HP:0000240" # Need a specific HPO ID & Term here
-      label: "Abnormality of skull size" # Need a specific HPO ID & Term here
-      normal: false
+      id: "HP:0020297"
+      label: "Abnormal occipitofrontal diameter"
+      normal: true
     - min: 5
       max: 10
-      id: "HP:0000240"
-      label: "Abnormality of skull size"
-      normal: false
+      id: "HP:0020297"
+      label: "Abnormal occipitofrontal diameter"
+      normal: true
     - min: 10
       max: 50
-      id: "HP:0000240"
-      label: "Abnormality of skull size"
+      id: "HP:0020297"
+      label: "Abnormal occipitofrontal diameter"
       normal: true
     - min: 50
       max: 90
-      id: "HP:0000240"
-      label: "Abnormality of skull size"
+      id: "HP:0020297"
+      label: "Abnormal occipitofrontal diameter"
       normal: true
     - min: 90
       max: 95
-      id: "HP:0000240"
-      label: "Abnormality of skull size"
-      normal: false
+      id: "HP:0020297"
+      label: "Abnormal occipitofrontal diameter"
+      normal: true
     - min: 95
       max: 97
-      id: "HP:0000240" # Need a specific HPO ID & Term here
-      label: "Abnormality of skull size" # Need a specific HPO ID & Term here
-      normal: false
+      id: "HP:0020297"
+      label: "Abnormal occipitofrontal diameter"
+      normal: true
     - min: 97
       max: 100
-      id: "HP:0000240" # Need a specific HPO ID & Term here
-      label: "Abnormality of skull size" # Need a specific HPO ID & Term here
+      id: "HP:0020299"
+      label: "Increased occipitofrontal diameter"
       normal: false
 
 # ---------------------------------------------------------------------------
