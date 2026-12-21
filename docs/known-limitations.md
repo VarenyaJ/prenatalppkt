@@ -39,6 +39,14 @@ The notes on maternal ovarian masses, fibroids and gynecologic findings describe
 
 The consult split knows a short list of headings. A section under a heading that is not on the list, and text under no heading, is kept in maternal scope, so it never reaches a fetus. A fetal finding or a father's history written under such a heading is therefore not mined and not tagged as paternal. Each section also ends at a blank line, so a paragraph after a blank line has no heading.
 
+## Ratio findings
+
+The builders compute four fetal ratios from two measurements of the same fetus in the same exam (see `src/prenatalppkt/data/mappings/fetal_cutoffs.tsv`). The cutoffs come from the HPO definitions. Three limits apply:
+
+- The HPO definitions give no age range for the femur/biparietal, femur/abdominal and thoracic/abdominal cutoffs. No ratio finding is made before 14 weeks or when the exam's gestational age is not known.
+- In HPO 2026-12-09, HP:0020414 "Increased fetal cardiac circumference:thoracic circumference ratio" is filed under HP:0020413 "Decreased fetal femur length:biparietal diameter ratio". Excluding HP:0020413 would also rule out HP:0020414, so a normal femur/biparietal ratio is left out instead of excluded.
+- A ratio is a feature only. No `Measurement` holds the ratio value, the same as for the other biometry values (issue [#39](https://github.com/VarenyaJ/prenatalppkt/issues/39)).
+
 ## Other
 
 - Out-of-date links and counts in the docs, and no tagged release yet: [#45](https://github.com/VarenyaJ/prenatalppkt/issues/45).

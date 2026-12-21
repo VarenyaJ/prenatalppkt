@@ -21,21 +21,27 @@ from google.protobuf.timestamp_pb2 import Timestamp
 from prenatalppkt.builders._shared import (
     biometry_feature,
     dedup_by_hpo_id,
+    exam_ga_from_days,
     gestational_age_element,
     hpo_resource,
     narrative_feature,
     phenopacket_id,
+    ratio_features,
     resolve_subject_ga,
     subject_id,
 )
 from prenatalppkt.etl.extractors import viewpoint_hl7
+from prenatalppkt.etl.hl7_segments import iter_hl7_segments
 from prenatalppkt.etl.sections import parse_clinical_impression, parse_fetal_anatomy
 from prenatalppkt.etl.text_blocks import FETAL_SCOPES, TextScope
 from prenatalppkt.etl.viewpoint_text_blocks import (
     ViewpointTextBlock,
     read_viewpoint_text,
 )
+from prenatalppkt.gestational_age import GestationalAge
 from prenatalppkt.hpo import HpoParser
+from prenatalppkt.measurements.fetal_ratios import ratio_findings
+from prenatalppkt.pregnancy.readers import viewpoint_exam_records
 
 
 def _block_needs_recognition(block: ViewpointTextBlock) -> bool:
@@ -68,6 +74,29 @@ def _block_terms(
         (block, hpo_cr.parse(block.text))
         for block in blocks
         if _block_needs_recognition(block)
+    ]
+
+
+def _exams_for_ratios(
+    data: str,
+) -> list[tuple[Optional[GestationalAge], dict[int, dict[str, float]]]]:
+    """(exam age, measurement values by fetus) for each message of the export.
+
+    One HL7 message is one exam: a ratio uses two values of one message, and
+    its onset is that message's gestational age.
+    """
+    # viewpoint_exam_records gives one record per message, in message order.
+    indexes = sorted({segment.message_index for segment in iter_hl7_segments(data)})
+    records = viewpoint_exam_records(data, source="viewpoint_hl7")
+    ga_by_index = {
+        index: exam_ga_from_days(record.gestational_age_days)
+        for index, record in zip(indexes, records)
+    }
+    return [
+        (ga_by_index.get(index), by_fetus)
+        for index, by_fetus in sorted(
+            viewpoint_hl7.measurement_values_by_exam(data).items()
+        )
     ]
 
 
@@ -104,6 +133,8 @@ def build_viewpoint_phenopacket(
     # fetus, fetus-scope values to their own fetus. Maternal, paternal and
     # family values are never mined.
     block_terms = _block_terms(read_viewpoint_text(data).blocks, hpo_cr)
+    exams = _exams_for_ratios(data)
+    ontology = hpo_parser.get_ontology()
 
     phenopackets: list[pps2.Phenopacket] = []
     for fetus_number, term_bins in bins_by_fetus.items():
@@ -119,6 +150,9 @@ def build_viewpoint_phenopacket(
         features: list[pps2.PhenotypicFeature] = [
             biometry_feature(tb) for tb in term_bins
         ]
+        for exam_ga, by_fetus in exams:
+            findings = ratio_findings(by_fetus.get(fetus_number, {}), exam_ga)
+            features += ratio_features(findings, exam_ga, ontology)
         for term in impression_terms:
             features.append(
                 narrative_feature(

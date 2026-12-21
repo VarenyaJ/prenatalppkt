@@ -241,6 +241,7 @@ def test_apple_sally_real_fixture_smoke(hpo_parser, now_ts):
         "HP:6001417",  # Abnormal biparietal diameter (BPD, normal)
         "HP:0020305",  # Abnormal fetal head circumference (HC, normal)
         "HP:0002823",  # Abnormal femur morphology (Femur, normal)
+        "HP:0020412",  # Decreased fetal FL:AC ratio (Femur/AC 0.221, ruled out)
         "HP:0000256",  # Macrocephaly (clinical impression, ruled out)
         "HP:0002119",  # Ventriculomegaly (clinical impression, ruled out)
         "HP:0001274",  # Agenesis of corpus callosum (clinical impression, present)
@@ -290,6 +291,7 @@ def test_blue_sally_real_fixture_complete_findings(hpo_parser, now_ts):
         "HP:0020305",  # Abnormal fetal head circumference (HC, normal)
         "HP:0002823",  # Abnormal femur morphology (Femur, normal)
         "HP:0031095",  # Abnormal humerus morphology (Humerus, normal)
+        "HP:0020412",  # Decreased fetal FL:AC ratio (Femur/AC 0.217, ruled out)
         "HP:0000122",  # Unilateral renal agenesis (clinical impression, present)
         "HP:0000813",  # Bicornuate uterus (clinical impression, present)
         "HP:0045005",  # Neural tube defect (fetal anatomy narrative, ruled out)
@@ -336,6 +338,7 @@ def test_charm_sally_real_fixture_complete_findings(hpo_parser, now_ts):
         "HP:0020305",  # Abnormal fetal head circumference (HC, normal)
         "HP:0002823",  # Abnormal femur morphology (Femur, normal)
         "HP:0031095",  # Abnormal humerus morphology (Humerus, normal)
+        "HP:0020412",  # Decreased fetal FL:AC ratio (Femur/AC 0.214, ruled out)
         "HP:0010866",  # Abdominal wall defect (clinical impression, present)
         "HP:0001539",  # Omphalocele (clinical impression + fetal anatomy, present)
         "HP:0045005",  # Neural tube defect (fetal anatomy narrative, ruled out)
@@ -389,6 +392,7 @@ def test_eclair_sally_real_fixture_complete_findings(hpo_parser, now_ts):
         "HP:6001417",  # Abnormal biparietal diameter (BPD, normal)
         "HP:0020305",  # Abnormal fetal head circumference (HC, normal)
         "HP:0002823",  # Abnormal femur morphology (Femur, normal)
+        "HP:0020412",  # Decreased fetal FL:AC ratio (Femur/AC 0.200, ruled out)
         "HP:0001627",  # Abnormal heart morphology (clinical impression, present)
         "HP:0004383",  # Hypoplastic left ventricle (fetal anatomy, present)
     }
@@ -439,3 +443,57 @@ def test_negated_narrative_finding_marked_excluded(hpo_parser, now_ts):
     ]
     assert len(neural_tube_features) == 1
     assert neural_tube_features[0].excluded is True
+
+
+def _apple_sally_with_femur_cm(femur_cm: float) -> dict:
+    raw = json.loads((DATA_DIR / "Apple_Sally_pretty.json").read_text())
+    for m in raw["fetuses"][0]["measurements"]:
+        if m["label"] == "Femur":
+            m["value"] = femur_cm
+    return raw
+
+
+def _ratio_features(pp):
+    return {
+        pf.type.id: pf
+        for pf in pp.phenotypic_features
+        if pf.description.startswith("Ratio: ")
+    }
+
+
+def test_short_femur_gives_observed_ratio_findings_at_the_exam_age(hpo_parser, now_ts):
+    # Apple Sally with the femur changed to 2.0 cm: FL/AC = 20/226.2 = 0.088
+    # and FL/BPD = 20/66.8 = 0.299, both below their cutoffs.
+    raw = _apple_sally_with_femur_cm(2.0)
+
+    ratios = _ratio_features(build_observer_phenopacket(raw, hpo_parser, now_ts)[0])
+
+    assert set(ratios) == {"HP:0020412", "HP:0020413"}
+    for pf in ratios.values():
+        assert pf.excluded is False
+        ga = pf.onset.gestational_age
+        assert (ga.weeks, ga.days) == (26, 4)  # exam.ga_by_working_edd
+    assert ratios["HP:0020413"].description == (
+        "Ratio: Femur/BPD = 0.299 (Femur 20.0 mm, BPD 66.8 mm, finding below 0.376)"
+    )
+
+
+def test_normal_femur_bpd_ratio_is_not_excluded(hpo_parser, now_ts):
+    # In HPO 2026-12-09, HP:0020414 (a cardiothoracic ratio term) sits under
+    # HP:0020413, so excluding HP:0020413 would also rule out HP:0020414.
+    raw = json.loads((DATA_DIR / "Apple_Sally_pretty.json").read_text())
+
+    ratios = _ratio_features(build_observer_phenopacket(raw, hpo_parser, now_ts)[0])
+
+    assert "HP:0020413" not in ratios
+    assert ratios["HP:0020412"].excluded is True
+
+
+def test_no_ratio_findings_without_an_exam_age(hpo_parser, now_ts):
+    raw = json.loads((DATA_DIR / "Apple_Sally_pretty.json").read_text())
+    raw["exam"].pop("ga_by_working_edd", None)
+    raw["exam"].pop("ga_by_dates", None)
+
+    pp = build_observer_phenopacket(raw, hpo_parser, now_ts)[0]
+
+    assert _ratio_features(pp) == {}

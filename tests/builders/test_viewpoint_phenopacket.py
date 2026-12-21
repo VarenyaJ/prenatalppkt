@@ -271,3 +271,55 @@ def test_negated_narrative_finding_marked_excluded(hpo_parser, now_ts):
     ]
     assert len(neural_tube_features) == 1
     assert neural_tube_features[0].excluded is True
+
+
+# Exam at 22w0d (154 days). Fetus 1 has a narrow chest (TC/AC 90/170 =
+# 0.53) and short femur (FL/AC 20/170 = 0.12). Fetus 2 is in proportion.
+# Values are made up.
+_RATIO_TWINS_HL7 = "\r\n".join(
+    [
+        "MSH|^~\\&|GE|ViewPoint|||20260101120000||ORU^R01|R1|P|2.4",
+        "OBX|1|NM|ExamOBDating.GestationalAgeDaysAgreed^GA||154^22w 0d|d&days",
+        "OBX|2|NM|ExtremitiesFetus.FemurLength^FL|Fetus1|20^20.0|mm&millimeters",
+        "OBX|3|NM|AbdomenFetus.AbdominalCircumference^AC|Fetus1|170^170.0|mm&millimeters",
+        "OBX|4|NM|ChestFetus.BonyThoracicCircumference^ThC|Fetus1|90^90.0|mm&millimeters",
+        "OBX|5|NM|ExtremitiesFetus.FemurLength^FL|Fetus2|38^38.0|mm&millimeters",
+        "OBX|6|NM|AbdomenFetus.AbdominalCircumference^AC|Fetus2|172^172.0|mm&millimeters",
+        "OBX|7|NM|ChestFetus.BonyThoracicCircumference^ThC|Fetus2|140^140.0|mm&millimeters",
+    ]
+)
+
+
+def _ratios(pp):
+    return {
+        pf.type.id: pf.excluded
+        for pf in pp.phenotypic_features
+        if pf.description.startswith("Ratio: ")
+    }
+
+
+def test_ratio_findings_per_fetus(hpo_parser, now_ts):
+    fetus1, fetus2 = build_viewpoint_phenopacket(_RATIO_TWINS_HL7, hpo_parser, now_ts)
+
+    assert _ratios(fetus1) == {"HP:0020412": False, "HP:0034226": False}
+    assert _ratios(fetus2) == {"HP:0020412": True, "HP:0034226": True}
+    onset = fetus1.phenotypic_features[0].onset.gestational_age
+    assert (onset.weeks, onset.days) == (22, 0)
+
+
+def test_ratio_values_never_cross_messages(hpo_parser, now_ts):
+    # The femur and the abdomen come from two different exams (messages).
+    split = "\r\n".join(
+        [
+            "MSH|^~\\&|GE|ViewPoint|||20260101120000||ORU^R01|A|P|2.4",
+            "OBX|1|NM|ExamOBDating.GestationalAgeDaysAgreed^GA||154^22w 0d|d&days",
+            "OBX|2|NM|ExtremitiesFetus.FemurLength^FL|Fetus1|20^20.0|mm&millimeters",
+            "MSH|^~\\&|GE|ViewPoint|||20260108120000||ORU^R01|B|P|2.4",
+            "OBX|1|NM|ExamOBDating.GestationalAgeDaysAgreed^GA||161^23w 0d|d&days",
+            "OBX|2|NM|AbdomenFetus.AbdominalCircumference^AC|Fetus1|170^170.0|mm&millimeters",
+        ]
+    )
+
+    [pp] = build_viewpoint_phenopacket(split, hpo_parser, now_ts)
+
+    assert _ratios(pp) == {}
