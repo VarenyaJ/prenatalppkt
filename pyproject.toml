@@ -12,10 +12,10 @@ authors = [
 requires-python = ">=3.10"
 # dynamic = ["dependencies", "version"]
 dynamic = ["version"]
-license = { file = "LICENSE" }
+license = "AGPL-3.0-only AND LicenseRef-MITNC-1.0-exclusion"
+license-files = ["LICENSE"]
 readme = "README.md"
 classifiers = [
-  "License :: OSI Approved :: GNU Affero General Public License v3",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
