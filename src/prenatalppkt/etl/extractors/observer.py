@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any, Dict, List
 
 from prenatalppkt.etl.constants import OBSERVER_NAME_MAP
+from prenatalppkt.etl.measurement_registry import REGISTRY
 from prenatalppkt.etl.scan_type import (
     ScanType,
     T1_LABELS,
@@ -208,6 +209,55 @@ def extract_all_fetuses_from_file(
     with open(filepath, "r", encoding="utf-8") as f:
         data = json.load(f)
     return extract_all_fetuses(data, factory)
+
+
+def measurement_values_by_fetus(data: dict) -> Dict[int, Dict[str, float]]:
+    """
+    Read the raw value of every registered measurement, per fetus, in mm.
+
+    One Observer export is one exam, so the values of one fetus all come from
+    the same exam. A value is kept whatever its percentile, because ratios
+    need the size and not the centile. A measurement is left out when its
+    value is missing, not a number above zero, or in an unknown unit, and
+    when the export gives two different values for it.
+
+    Returns:
+        Dict keyed by fetus_number. Each value maps registry names to millimeters.
+
+    Raises:
+        ValueError: If the JSON structure itself is malformed.
+    """
+    return {
+        _get_fetus_number(fetus_data): _measurement_values(fetus_data)
+        for fetus_data in _validate_structure(data)
+    }
+
+
+def _measurement_values(fetus_data: Dict[str, Any]) -> Dict[str, float]:
+    seen: Dict[str, set] = {}
+    for m in fetus_data.get("measurements") or []:
+        label = m.get("label")
+        value = m.get("value")
+        if label not in OBSERVER_NAME_MAP or isinstance(value, bool):
+            continue
+        if not isinstance(value, (int, float)) or value <= 0:
+            continue
+        name = OBSERVER_NAME_MAP[label].value
+        # The same default units as the percentile path above.
+        default_unit = "mm" if REGISTRY[name].role == "t1" else "cm"
+        try:
+            mm = _convert_to_mm(float(value), m.get("unit_of_measure", default_unit))
+        except ValueError as e:
+            logger.warning(f"Leaving out {label} value: {e}")
+            continue
+        seen.setdefault(name, set()).add(mm)
+    values: Dict[str, float] = {}
+    for name, mms in seen.items():
+        if len(mms) == 1:
+            values[name] = mms.pop()
+        else:
+            logger.warning(f"Leaving out {name}: the export gives {len(mms)} values")
+    return values
 
 
 def _get_fetus_number(fetus_data: Dict[str, Any]) -> int:
