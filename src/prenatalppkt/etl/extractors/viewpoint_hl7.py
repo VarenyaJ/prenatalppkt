@@ -152,6 +152,52 @@ def extract_all_fetuses(
     return result
 
 
+def measurement_values_by_exam(data: str) -> Dict[int, Dict[int, Dict[str, float]]]:
+    """
+    Read the raw value of every registered measurement, per exam and fetus.
+
+    One HL7 message is one exam, so the values are grouped by message first.
+    Two values from different messages are never put together. A value is
+    kept whatever its percentile. A value that is missing, not above zero,
+    without a unit or in an unknown unit is left out.
+
+    Returns:
+        Dict keyed by the 1-based message index, then by fetus_number. The
+        innermost dict maps registry names to millimeters.
+
+    Raises:
+        ValueError: If data is not a string.
+        Hl7ParseError: (a ValueError) If a segment is malformed.
+    """
+    if not isinstance(data, str):
+        raise ValueError(f"Expected string, got {type(data)}")
+    rows = read_hl7_rows(data)
+    result: Dict[int, Dict[int, Dict[str, float]]] = {}
+    for index in sorted({row.message_index for row in rows}):
+        grouped = _group_measurements_by_fetus(
+            [row for row in rows if row.message_index == index]
+        )
+        result[index] = {
+            fetus_number: _values_mm(measurements)
+            for fetus_number, measurements in grouped.items()
+        }
+    return result
+
+
+def _values_mm(measurements: Dict[str, Dict]) -> Dict[str, float]:
+    values: Dict[str, float] = {}
+    for name, data in measurements.items():
+        value = data.get("value")
+        if value is None or value <= 0:
+            continue
+        try:
+            # No unit means no size: a value is never assumed to be in mm.
+            values[name] = _convert_to_mm(value, data.get("unit") or "")
+        except ValueError as e:
+            logger.warning(f"Leaving out {name} value: {e}")
+    return values
+
+
 def extract_all_fetuses_from_file(
     filepath: Path, factory: TermBinFactory = None
 ) -> Dict[int, List[TermBin]]:

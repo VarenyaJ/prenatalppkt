@@ -96,6 +96,12 @@ class FetalCutoff:
         """The registry names the row reads: one, or two for a ratio."""
         return tuple(self.measurement.split("/"))
 
+    def applies_at(self, ga_weeks: int) -> bool:
+        """True when the cutoff holds at this many completed weeks of gestation."""
+        if self.ga_from_weeks is None:
+            return True
+        return self.ga_from_weeks <= ga_weeks <= self.ga_to_weeks
+
     def is_met(self, measured: float) -> bool:
         """True when `measured` lies on the finding's side of the cutoff."""
         if self.comparison is Comparison.LT:
