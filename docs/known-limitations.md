@@ -26,7 +26,7 @@ Values, units and centiles exist only in the feature description text. Writing e
 
 ## Exam-level text goes to every fetus
 
-The report comment, the sonographer comment and the fetal sections of a consult letter belong to the whole exam. The export does not say which fetus a sentence is about, so in a twin exam every term from these boxes goes on every fetus. The Gwendolyn Sally twins show this: the report comment says twin B lies in breech presentation, and both twins get HP:0001623 Breech presentation. Text in a fetus's own boxes (impression, anatomy and echo comments, procedure notes) goes on that fetus only. Issue: [#59](https://github.com/VarenyaJ/prenatalppkt/issues/59).
+The report comment, the sonographer comment and the fetal sections of a consult letter belong to the whole exam. The export does not say which fetus a sentence is about, so in a twin exam every term from these boxes goes on every fetus. The Gwendolyn Sally twins show this: the report comment says twin B lies in breech presentation, and both twins get HP:0001623 Breech presentation. Text in a fetus's own boxes (impression, anatomy and echo comments, procedure notes) goes on that fetus only. In a ViewPoint export, a note on a value without a `Fetus<N>` sub-id is exam-level text too, and a fetus value without a sub-id is not mined in a twin exam. Issue: [#59](https://github.com/VarenyaJ/prenatalppkt/issues/59).
 
 ## Maternal, paternal and family text is read but not written
 

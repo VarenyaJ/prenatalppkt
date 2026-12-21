@@ -2,8 +2,9 @@
 
 One ViewPoint HL7 message describes one exam with one or more fetuses.
 This module stitches `extract_all_fetuses` output together with the
-exam-level section parses (impression, anatomy) and returns one
-`Phenopacket` per fetus. The caller decides what to do with fetuses that
+exam-level section parses (impression, anatomy) and the registered text
+values of `etl.viewpoint_text_blocks`, and returns one `Phenopacket` per
+fetus. The caller decides what to do with fetuses that
 yielded no phenotypic features.
 
 GA-resolution, feature-construction, dedup, and id-formatting helpers live
@@ -12,7 +13,7 @@ in `builders/_shared.py`, shared with the Observer builder.
 
 from __future__ import annotations
 
-from typing import Optional
+from typing import Optional, Sequence
 
 import phenopackets.schema.v2 as pps2
 from google.protobuf.timestamp_pb2 import Timestamp
@@ -29,7 +30,45 @@ from prenatalppkt.builders._shared import (
 )
 from prenatalppkt.etl.extractors import viewpoint_hl7
 from prenatalppkt.etl.sections import parse_clinical_impression, parse_fetal_anatomy
+from prenatalppkt.etl.text_blocks import FETAL_SCOPES, TextScope
+from prenatalppkt.etl.viewpoint_text_blocks import (
+    ViewpointTextBlock,
+    read_viewpoint_text,
+)
 from prenatalppkt.hpo import HpoParser
+
+
+def _block_needs_recognition(block: ViewpointTextBlock) -> bool:
+    # A value a section parser already reads is left to that parser.
+    # Maternal, paternal and family text is never a fetal finding.
+    spec = block.spec
+    return (
+        spec is not None
+        and spec.mine
+        and spec.section_parser is None
+        and block.scope in FETAL_SCOPES
+    )
+
+
+def _goes_to(block: ViewpointTextBlock, fetus_number: int, fetus_count: int) -> bool:
+    """True when a mined text value belongs on this fetus."""
+    if block.scope is TextScope.EXAM:
+        return True
+    if block.fetus_number is None:
+        # A fetus-scope value without a Fetus<N> sub-id: placed only when
+        # the exam has one fetus.
+        return fetus_count == 1
+    return block.fetus_number == fetus_number
+
+
+def _block_terms(
+    blocks: Sequence[ViewpointTextBlock], hpo_cr
+) -> list[tuple[ViewpointTextBlock, list]]:
+    return [
+        (block, hpo_cr.parse(block.text))
+        for block in blocks
+        if _block_needs_recognition(block)
+    ]
 
 
 def build_viewpoint_phenopacket(
@@ -60,6 +99,12 @@ def build_viewpoint_phenopacket(
     hp_resource = hpo_resource(hpo_parser)
     impression_terms = impression.get("hpo_terms", [])
 
+    # Registered text values that no section parser reads (heart and other
+    # Details fields, observation notes). Exam-scope values go to every
+    # fetus, fetus-scope values to their own fetus. Maternal, paternal and
+    # family values are never mined.
+    block_terms = _block_terms(read_viewpoint_text(data).blocks, hpo_cr)
+
     phenopackets: list[pps2.Phenopacket] = []
     for fetus_number, term_bins in bins_by_fetus.items():
         # Anatomy OBX segments carry the same "Fetus1"/"Fetus2" sub-id
@@ -82,6 +127,12 @@ def build_viewpoint_phenopacket(
             )
         for term in anatomy_terms:
             features.append(narrative_feature(term, "Fetal anatomy", subject_ga))
+        # Text values come after the section parsers, so where a value
+        # repeats a term they already found, dedup keeps their feature.
+        for block, terms in block_terms:
+            if _goes_to(block, fetus_number, len(bins_by_fetus)):
+                for term in terms:
+                    features.append(narrative_feature(term, block.label, subject_ga))
         features = dedup_by_hpo_id(features)
 
         pp = pps2.Phenopacket(
