@@ -255,10 +255,7 @@ commit.
 
 ## License
 
-This project uses a dual-license model:
-
-- AGPL-3.0-only for open-source use.
-- Commercial license available by separate written agreement.
+This project is licensed under AGPL-3.0-only with one additional term: the NO CLAUDE exclusion (Section 2) of MITNC-1.0. A commercial license is also available by separate written agreement.
 
 See [LICENSE](LICENSE) and [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md).
 
