@@ -103,6 +103,6 @@ exclude-newer = "2026-10-14T00:00:00Z"
 # tornado 6.6.2 (Jupyter kernel advisories, dev extra).
 # OCR extra: pillow 13.0.0 (image-parsing advisories) needs docling 2.142.1 and the docling
 # packages that first allow pillow 13 (docling-core 2.104.0, docling-ibm-models 4.0.4,
-# docling-parse 7.23.0, doclang 0.8.0). soupsieve 4.0 fixes an HTML parser advisory.
+# docling-parse 7.23.0, doclang 0.8.0). soupsieve 4.1.4 fixes HTML parser advisories.
 # Each one is newer than the cutoff above, within the two-week rule.
-exclude-newer-package = { certifi = "2026-10-21T00:00:00Z", virtualenv = "2026-10-21T00:00:00Z", filelock = "2026-12-08T00:00:00Z", setuptools = "2026-10-21T00:00:00Z", pillow = "2026-10-17T00:00:00Z", docling = "2026-10-24T00:00:00Z", docling-slim = "2026-10-24T00:00:00Z", docling-core = "2026-10-24T00:00:00Z", docling-ibm-models = "2026-10-24T00:00:00Z", docling-parse = "2026-10-24T00:00:00Z", doclang = "2026-10-16T00:00:00Z", soupsieve = "2026-11-04T00:00:00Z", tornado = "2026-12-08T00:00:00Z" }
+exclude-newer-package = { certifi = "2026-10-21T00:00:00Z", virtualenv = "2026-10-21T00:00:00Z", filelock = "2026-12-08T00:00:00Z", setuptools = "2026-10-21T00:00:00Z", pillow = "2026-10-17T00:00:00Z", docling = "2026-10-24T00:00:00Z", docling-slim = "2026-10-24T00:00:00Z", docling-core = "2026-10-24T00:00:00Z", docling-ibm-models = "2026-10-24T00:00:00Z", docling-parse = "2026-10-24T00:00:00Z", doclang = "2026-10-16T00:00:00Z", soupsieve = "2026-12-08T00:00:00Z", tornado = "2026-12-08T00:00:00Z" }
