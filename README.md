@@ -66,7 +66,7 @@ interpretation workflows.
 
 ### Prerequisites
 
-- Python 3.10 or higher
+- Python 3.11 or higher
 - [uv](https://docs.astral.sh/uv/) or a standard Python virtual environment
 
 ### Quickstart with uv
