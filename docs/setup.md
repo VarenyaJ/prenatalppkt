@@ -9,7 +9,7 @@ Most users run it in one of three ways:
 2. From `prenatalppkt.ipynb`.
 3. From a short Python command or script.
 
-The package targets Python 3.10 or later.
+The package targets Python 3.11 or later.
 
 ## Clone the repository
 
