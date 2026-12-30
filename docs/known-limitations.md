@@ -47,6 +47,10 @@ The builders compute four fetal ratios from two measurements of the same fetus i
 - In HPO 2026-12-09, HP:0020414 "Increased fetal cardiac circumference:thoracic circumference ratio" is filed under HP:0020413 "Decreased fetal femur length:biparietal diameter ratio". Excluding HP:0020413 would also rule out HP:0020414, so a normal femur/biparietal ratio is left out instead of excluded.
 - A ratio is a feature only. No `Measurement` holds the ratio value, the same as for the other biometry values (issue [#39](https://github.com/VarenyaJ/prenatalppkt/issues/39)).
 
+## Pregnancy outcome is not in the exports
+
+Neither the Observer nor the ViewPoint export has a field that records the outcome of the pregnancy or a termination. The Observer field `fetuses[].fetus.fetus_death` is not mapped, and `exam.ob_gyn_history.s_abort` and `t_abort` count earlier pregnancies of the mother. The builders therefore record a termination only when the caller passes `termination_ga_by_fetus`.
+
 ## Other
 
 - Out-of-date links and counts in the docs, and no tagged release yet: [#45](https://github.com/VarenyaJ/prenatalppkt/issues/45).

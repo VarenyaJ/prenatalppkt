@@ -193,7 +193,9 @@ src/prenatalppkt/builders/observer_phenopacket.py
 Important public function:
 
 ```python
-build_observer_phenopacket(data, hpo_parser, created_at, accession_id=None)
+build_observer_phenopacket(
+    data, hpo_parser, created_at, accession_id=None, termination_ga_by_fetus=None
+)
 ```
 
 This function:

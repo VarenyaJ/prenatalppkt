@@ -13,13 +13,14 @@ in `builders/_shared.py`, shared with the ViewPoint builder.
 
 from __future__ import annotations
 
-from typing import Optional
+from typing import Mapping, Optional
 
 import phenopackets.schema.v2 as pps2
 from google.protobuf.timestamp_pb2 import Timestamp
 
 from prenatalppkt.builders._shared import (
     biometry_feature,
+    check_termination_fetuses,
     dedup_by_hpo_id,
     exam_ga_from_days,
     gestational_age_element,
@@ -29,6 +30,7 @@ from prenatalppkt.builders._shared import (
     ratio_features,
     resolve_subject_ga,
     subject_id,
+    termination_vital_status,
 )
 from prenatalppkt.etl.extractors import observer
 from prenatalppkt.etl.sections import (
@@ -42,6 +44,7 @@ from prenatalppkt.etl.text_blocks import (
     TextScope,
     read_observer_text_blocks,
 )
+from prenatalppkt.gestational_age import GestationalAge
 from prenatalppkt.hpo import HpoParser
 from prenatalppkt.measurements.fetal_ratios import ratio_findings
 from prenatalppkt.pregnancy.readers import observer_exam_record
@@ -79,6 +82,7 @@ def build_observer_phenopacket(
     created_at: Timestamp,
     *,
     accession_id: Optional[str] = None,
+    termination_ga_by_fetus: Optional[Mapping[int, GestationalAge]] = None,
 ) -> list[pps2.Phenopacket]:
     """Build one Phenopacket per fetus from an Observer JSON dict.
 
@@ -87,12 +91,22 @@ def build_observer_phenopacket(
         hpo_parser: Loaded HpoParser for the concept recognizer + resource version.
         created_at: Timestamp to stamp into each Phenopacket's MetaData.
         accession_id: Optional exam accession to use as the subject-id prefix.
+        termination_ga_by_fetus: Optional fetus_number -> gestational age at
+            which the pregnancy of that fetus was terminated. The export
+            holds no such field, so the caller supplies it. Each fetus named
+            here gets vitalStatus DECEASED, timeOfDeath at that age and
+            causeOfDeath HP:0030449 Therapeutic abortion. No disease is
+            added or changed.
 
     Returns:
         One Phenopacket per fetus in `data["fetuses"]`. A fetus whose
         extraction yielded no term bins (UNKNOWN scan type, or T1 with
         no parseable CRL/NT) produces a Phenopacket with no phenotypic
         features so the caller can decide whether to drop it.
+
+    Raises:
+        ValueError: If termination_ga_by_fetus names a fetus the exam does
+            not have.
     """
     hpo_cr = hpo_parser.get_hpo_concept_recognizer()
 
@@ -116,6 +130,7 @@ def build_observer_phenopacket(
     # exam, so the onset of each ratio finding is the exam's gestational age.
     exam_ga = _exam_ga(data)
     values_by_fetus = observer.measurement_values_by_fetus(data)
+    terminations = check_termination_fetuses(termination_ga_by_fetus, bins_by_fetus)
 
     # Every other free-text box of the export. Exam-scope boxes go to every
     # fetus, the same as the report comment above. Fetus-scope boxes go to
@@ -174,6 +189,11 @@ def build_observer_phenopacket(
             subject=pps2.Individual(
                 id=subject_id(accession_id, fetus_number),
                 time_at_last_encounter=gestational_age_element(subject_ga),
+                vital_status=(
+                    termination_vital_status(terminations[fetus_number])
+                    if fetus_number in terminations
+                    else None
+                ),
             ),
             phenotypic_features=features,
             meta_data=pps2.MetaData(

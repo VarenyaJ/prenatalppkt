@@ -10,7 +10,7 @@ narrative/id helpers stay local to gyn_phenopacket.py.
 from __future__ import annotations
 
 import logging
-from typing import Iterable, Optional
+from typing import Iterable, Mapping, Optional
 
 import hpotk
 import phenopackets.schema.v2 as pps2
@@ -142,6 +142,39 @@ def dedup_by_hpo_id(
         seen.add(pf.type.id)
         out.append(pf)
     return out
+
+
+#: Cause of death written for a termination of pregnancy. HPO defines it as
+#: delivery by therapeutic termination of pregnancy, for a fetal anomaly or by
+#: choice, so it needs no ontology beyond HPO.
+TERMINATION_CAUSE = pps2.OntologyClass(id="HP:0030449", label="Therapeutic abortion")
+
+
+def termination_vital_status(ga: GestationalAge) -> pps2.VitalStatus:
+    """Vital status of a fetus whose pregnancy was terminated at `ga`.
+
+    The cause of death is the termination itself. A disease that led to the
+    termination belongs in the Phenopacket's diseases, not here.
+    """
+    return pps2.VitalStatus(
+        status=pps2.VitalStatus.DECEASED,
+        time_of_death=gestational_age_element(ga),
+        cause_of_death=TERMINATION_CAUSE,
+    )
+
+
+def check_termination_fetuses(
+    termination_ga_by_fetus: Optional[Mapping[int, GestationalAge]],
+    fetus_numbers: Iterable[int],
+) -> Mapping[int, GestationalAge]:
+    """Return the termination ages, or raise when one names an unknown fetus."""
+    terminations = dict(termination_ga_by_fetus or {})
+    unknown = set(terminations) - set(fetus_numbers)
+    if unknown:
+        raise ValueError(
+            f"termination given for fetuses not in the exam: {sorted(unknown)}"
+        )
+    return terminations
 
 
 def hpo_resource(hpo_parser: HpoParser) -> pps2.Resource:
