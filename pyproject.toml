@@ -12,7 +12,7 @@ authors = [
 requires-python = ">=3.11"
 # dynamic = ["dependencies", "version"]
 dynamic = ["version"]
-license = "AGPL-3.0-only AND LicenseRef-MITNC-1.0-exclusion"
+license = "(AGPL-3.0-only AND LicenseRef-MITNC-1.0-exclusion) OR LicenseRef-Commercial"
 license-files = ["LICENSE"]
 readme = "README.md"
 classifiers = [

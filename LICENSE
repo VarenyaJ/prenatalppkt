@@ -1,6 +1,19 @@
-SPDX-License-Identifier: AGPL-3.0-only
-SPDX-License-Identifier: LicenseRef-MITNC-1.0-exclusion
+SPDX-License-Identifier: (AGPL-3.0-only AND LicenseRef-MITNC-1.0-exclusion) OR LicenseRef-Commercial
 Copyright (c) 2025-present Varenya Jain
+
+This file holds the license terms of this repository. The terms have
+three parts:
+
+1. The GNU Affero General Public License, version 3 (AGPL-3.0). Its
+   full text follows without change.
+2. Sections 1 and 2 of the MIT + NO CLAUDE License, version 1.0
+   (MITNC-1.0). They apply together with the AGPL-3.0, as additional
+   terms. They give no rights to Anthropic, PBC, its affiliates or
+   their automated systems.
+3. A commercial license. The copyright holder can give it by separate
+   written agreement, as an alternative to parts 1 and 2.
+
+--------------------------------------------------------------------------
 
                     GNU AFFERO GENERAL PUBLIC LICENSE
                        Version 3, 19 November 2007
@@ -637,8 +650,8 @@ the "copyright" line and a pointer to where the full notice is found.
     Copyright (C) <year>  <name of author>
 
     This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU Affero General Public License as published
-    by the Free Software Foundation, either version 3 of the License, or
+    it under the terms of the GNU Affero General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
     (at your option) any later version.
 
     This program is distributed in the hope that it will be useful,
@@ -666,12 +679,22 @@ For more information on this, and how to apply and follow the GNU AGPL, see
 
 --------------------------------------------------------------------------
 
-ADDITIONAL TERM FROM MITNC-1.0
+ADDITIONAL TERMS FROM MITNC-1.0
 
-The term below is Section 2 of the MIT + NO CLAUDE License (MITNC-1.0).
-It is an additional term to this License. It applies to the whole Work.
-In this term, "the Work" means the Program and every file that this
-License covers.
+The two sections below are Sections 1 and 2 of the MIT + NO CLAUDE
+License, version 1.0 (MITNC-1.0), copied without change. They are
+additional terms to the AGPL-3.0 above. They apply to the whole Work.
+In these sections, "the Work" means the Program and every file that
+the AGPL-3.0 covers in this repository, and "this permission notice"
+means this file.
+
+1. NOTICE AND FLOW-DOWN.
+   The above copyright notice, this permission notice, and Section 2
+   (NO CLAUDE EXCLUSION) shall be included in all copies or substantial
+   portions of the Work. Any redistribution, sublicense, or derivative
+   work (including trained weights, datasets, or benchmarks derived from
+   the Work) must remain subject to Section 2. Any purported license or
+   sublicense to an Excluded Party is void.
 
 2. NO CLAUDE EXCLUSION AND RESERVATION OF RIGHTS.
    This Section 2 is a limitation on the scope of the license grant and
@@ -730,3 +753,12 @@ License covers.
        If any part of Section 2 is held unenforceable, no license or right
        is granted to any Excluded Party to the maximum extent permitted by
        law, and all remaining provisions remain in full effect.
+
+--------------------------------------------------------------------------
+
+COMMERCIAL LICENSE
+
+A commercial license is available by separate written agreement with
+the copyright holder. It is an alternative to the AGPL-3.0 and the
+MITNC-1.0 sections above. To ask about a commercial license, contact
+the copyright holder through the repository owner's GitHub profile.
