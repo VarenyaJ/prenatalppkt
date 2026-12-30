@@ -3,7 +3,7 @@
 </p>
 
 [![Documentation](https://img.shields.io/badge/docs-latest-blue.svg)](docs/)
-[![License](https://img.shields.io/badge/license-AGPL--3.0%20%7C%20Commercial-blue.svg)](LICENSE)
+[![License](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20NO%20CLAUDE%20%7C%20Commercial-blue.svg)](LICENSE)
 [![GA4GH](https://img.shields.io/badge/GA4GH-Phenopackets-orange.svg)](https://github.com/phenopackets)
 [![HPO](https://img.shields.io/badge/HPO-Human%20Phenotype%20Ontology-purple.svg)](https://hpo.jax.org/)
 
@@ -255,9 +255,7 @@ commit.
 
 ## License
 
-This project is licensed under AGPL-3.0-only with one additional term: the NO CLAUDE exclusion (Section 2) of MITNC-1.0. A commercial license is also available by separate written agreement.
-
-See [LICENSE](LICENSE) and [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md).
+This project is licensed under the GNU Affero General Public License, version 3 (AGPL-3.0-only), together with Sections 1 and 2 of the MIT + NO CLAUDE License, version 1.0 (MITNC-1.0). These two sections give no rights to Anthropic, PBC, its affiliates or their automated systems. Every copy and every derived work must keep them. A commercial license is also available by separate written agreement with the copyright holder. All three parts are in one file: [LICENSE](LICENSE).
 
 Copyright (c) 2025-present Varenya Jain.
 
