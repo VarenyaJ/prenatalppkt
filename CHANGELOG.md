@@ -4,6 +4,24 @@ Changes that alter the output of the converters. The newest change is first.
 
 ## Unreleased
 
+### Ratio findings
+
+The Observer and ViewPoint builders now add a phenotypic feature for each fetal ratio that two measurements of the same fetus in the same exam allow:
+
+| Ratio | Finding below | HPO term |
+|---|---|---|
+| Femur length / biparietal diameter | 0.376 | HP:0020413 Decreased fetal femur length:biparietal diameter ratio |
+| Femur length / abdominal circumference | 0.16 | HP:0020412 Decreased fetal femur length:abdominal circumference ratio |
+| Femur length / foot length (14 to 40 weeks) | 0.89 | HP:0025663 Reduced fetal femur/foot length ratio |
+| Thoracic circumference / abdominal circumference | 0.6 | HP:0034226 Decreased fetal thoracic circumference:abdominal circumference ratio |
+
+- A ratio below its cutoff is observed. A ratio at or above it is excluded.
+- The onset is the exam's gestational age (Observer `exam.ga_by_working_edd`, else `exam.ga_by_dates`, and ViewPoint `ExamOBDating.GestationalAgeDaysAgreed`).
+- No ratio is made when a measurement is missing, when the exam age is not known, or before 14 weeks. Values from two different exams are never combined.
+- A ratio term is excluded only when the loaded HPO knows it and it has no descendant terms. In HPO 2026-12-09 HP:0020413 has a descendant (HP:0020414), so a normal femur/biparietal ratio is not written.
+- The description holds the ratio and both values, for example `Ratio: Femur/AC = 0.221 (Femur 50.1 mm, AC 226.2 mm, finding below 0.16)`.
+- No `Measurement` is written for a ratio.
+
 ### Fetal terms for head circumference, biparietal diameter, abdominal circumference and occipitofrontal diameter
 
 The biometry bins for these four measurements now report fetal HPO terms instead of postnatal or whole-system terms. The bins follow the cutoffs that the HPO definitions state, which `src/prenatalppkt/data/mappings/fetal_cutoffs.tsv` records.

@@ -10,12 +10,14 @@ narrative/id helpers stay local to gyn_phenopacket.py.
 from __future__ import annotations
 
 import logging
-from typing import Optional
+from typing import Iterable, Optional
 
+import hpotk
 import phenopackets.schema.v2 as pps2
 
 from prenatalppkt.gestational_age import GestationalAge
 from prenatalppkt.hpo import HpoParser
+from prenatalppkt.measurements.fetal_ratios import RatioFinding
 from prenatalppkt.measurements.term_bin import TermBin
 
 logger = logging.getLogger(__name__)
@@ -64,6 +66,53 @@ def biometry_feature(tb: TermBin) -> pps2.PhenotypicFeature:
         description=f"Biometry: {tb.description}",
         onset=gestational_age_element(ga),
     )
+
+
+def exam_ga_from_days(days: Optional[int]) -> Optional[GestationalAge]:
+    """The exam's gestational age from an exam record's day count."""
+    if days is None:
+        return None
+    return GestationalAge(weeks=days // 7, days=days % 7)
+
+
+def _can_exclude(hpo_id: str, ontology: hpotk.MinimalOntology) -> bool:
+    # An excluded term also excludes all of its descendants. A ratio term is
+    # excluded only when the loaded HPO knows it and it has no descendants,
+    # so a normal ratio never rules out an unrelated finding filed under it.
+    if ontology.get_term(hpo_id) is None:
+        return False
+    return next(iter(ontology.graph.get_children(hpo_id)), None) is None
+
+
+def ratio_features(
+    findings: Iterable[RatioFinding],
+    exam_ga: Optional[GestationalAge],
+    ontology: hpotk.MinimalOntology,
+) -> list[pps2.PhenotypicFeature]:
+    """One feature per ratio finding, with the exam's age as its onset.
+
+    A ratio below its cutoff is observed. A ratio on the other side is
+    excluded, unless excluding its term would also exclude other terms.
+    """
+    features = []
+    for finding in findings:
+        if not finding.observed and not _can_exclude(finding.cutoff.hpo_id, ontology):
+            logger.info(
+                f"Not excluding {finding.cutoff.hpo_id}: it is unknown to the loaded "
+                "HPO or has descendant terms"
+            )
+            continue
+        features.append(
+            pps2.PhenotypicFeature(
+                type=pps2.OntologyClass(
+                    id=finding.cutoff.hpo_id, label=finding.cutoff.hpo_label
+                ),
+                excluded=not finding.observed,
+                description=f"Ratio: {finding.describe()}",
+                onset=gestational_age_element(exam_ga),
+            )
+        )
+    return features
 
 
 def narrative_feature(

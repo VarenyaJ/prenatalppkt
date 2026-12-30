@@ -50,6 +50,13 @@ class RecordingRecognizer(HpoConceptRecognizer):
         ]
 
 
+class NoTerms:
+    """An ontology with no terms, so the builders exclude no ratio term."""
+
+    def get_term(self, term_id):
+        return None
+
+
 class StubParser:
     def __init__(self, recognizer: RecordingRecognizer) -> None:
         self._recognizer = recognizer
@@ -59,6 +66,9 @@ class StubParser:
 
     def get_version(self) -> str:
         return "stub"
+
+    def get_ontology(self) -> NoTerms:
+        return NoTerms()
 
 
 @pytest.fixture

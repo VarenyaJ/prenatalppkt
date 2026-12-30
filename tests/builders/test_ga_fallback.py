@@ -85,6 +85,12 @@ def test_apple_sally_keeps_the_ages_it_has(hpo_parser, now_ts):
     # Apple Sally's femur has calculated_ega 27.0, so 27w0d is a real value here.
     assert onsets["Biometry: Femur: 50.1 mm (46.8%) at 27w0d [Fetus 1]"] == (27, 0)
     assert onsets["Fetal anatomy"] == (26, 6)
+    # Ratio findings take the exam's own age, 26w4d, from the exam section.
+    ratios = [
+        pf for pf in pp.phenotypic_features if pf.description.startswith("Ratio: ")
+    ]
+    assert ratios
+    assert {_ga(pf.onset) for pf in ratios} == {(26, 4)}
 
 
 def test_observer_without_ega_omits_onset_and_warns(hpo_parser, now_ts, caplog):
@@ -93,6 +99,9 @@ def test_observer_without_ega_omits_onset_and_warns(hpo_parser, now_ts, caplog):
     for fetus in raw["fetuses"]:
         for m in fetus["measurements"]:
             m["calculated_ega"] = 0
+    # Without an exam age too, no ratio finding is made.
+    raw["exam"].pop("ga_by_working_edd", None)
+    raw["exam"].pop("ga_by_dates", None)
 
     with caplog.at_level(logging.WARNING):
         pp = build_observer_phenopacket(raw, hpo_parser, now_ts)[0]

@@ -21,10 +21,12 @@ from google.protobuf.timestamp_pb2 import Timestamp
 from prenatalppkt.builders._shared import (
     biometry_feature,
     dedup_by_hpo_id,
+    exam_ga_from_days,
     gestational_age_element,
     hpo_resource,
     narrative_feature,
     phenopacket_id,
+    ratio_features,
     resolve_subject_ga,
     subject_id,
 )
@@ -41,6 +43,8 @@ from prenatalppkt.etl.text_blocks import (
     read_observer_text_blocks,
 )
 from prenatalppkt.hpo import HpoParser
+from prenatalppkt.measurements.fetal_ratios import ratio_findings
+from prenatalppkt.pregnancy.readers import observer_exam_record
 
 
 def _block_needs_recognition(block: TextBlock) -> bool:
@@ -59,6 +63,14 @@ def _block_terms(blocks: list[TextBlock], hpo_cr) -> list[tuple[str, object]]:
         if _block_needs_recognition(block)
         for term in hpo_cr.parse(block.text)
     ]
+
+
+def _exam_ga(data: dict):
+    try:
+        return exam_ga_from_days(observer_exam_record(data).gestational_age_days)
+    except ValueError:
+        # No exam section, or no exam id: the exam age is not known.
+        return None
 
 
 def build_observer_phenopacket(
@@ -100,6 +112,10 @@ def build_observer_phenopacket(
 
     hp_resource = hpo_resource(hpo_parser)
     impression_terms = impression.get("hpo_terms", [])
+    # Ratios of two measurements of one fetus. An Observer export is one
+    # exam, so the onset of each ratio finding is the exam's gestational age.
+    exam_ga = _exam_ga(data)
+    values_by_fetus = observer.measurement_values_by_fetus(data)
 
     # Every other free-text box of the export. Exam-scope boxes go to every
     # fetus, the same as the report comment above. Fetus-scope boxes go to
@@ -131,6 +147,11 @@ def build_observer_phenopacket(
         features: list[pps2.PhenotypicFeature] = [
             biometry_feature(tb) for tb in term_bins
         ]
+        features += ratio_features(
+            ratio_findings(values_by_fetus.get(fetus_number, {}), exam_ga),
+            exam_ga,
+            hpo_parser.get_ontology(),
+        )
         for term in impression_terms:
             features.append(
                 narrative_feature(
