@@ -237,8 +237,9 @@ def test_apple_sally_real_fixture_smoke(hpo_parser, now_ts):
 
     hpo_ids = {pf.type.id for pf in pp.phenotypic_features}
     assert hpo_ids == {
-        "HP:0034207",  # Abnormal fetal gastrointestinal system morphology (AC, normal)
-        "HP:0000240",  # Abnormality of skull size (BPD/HC, normal)
+        "HP:0020303",  # Abnormal fetal abdominal circumference (AC, normal)
+        "HP:6001417",  # Abnormal biparietal diameter (BPD, normal)
+        "HP:0020305",  # Abnormal fetal head circumference (HC, normal)
         "HP:0002823",  # Abnormal femur morphology (Femur, normal)
         "HP:0000256",  # Macrocephaly (clinical impression, ruled out)
         "HP:0002119",  # Ventriculomegaly (clinical impression, ruled out)
@@ -282,8 +283,11 @@ def test_blue_sally_real_fixture_complete_findings(hpo_parser, now_ts):
     assert len(pps) == 1
     hpo_ids = {pf.type.id for pf in pps[0].phenotypic_features}
     assert hpo_ids == {
-        "HP:0034207",  # Abnormal fetal gastrointestinal system morphology (AC, normal)
-        "HP:0000240",  # Abnormality of skull size (BPD, normal)
+        "HP:0020303",  # Abnormal fetal abdominal circumference (AC, normal)
+        "HP:6001417",  # Abnormal biparietal diameter (BPD, normal)
+        # HC is at the 5.1st percentile. HP:0020305 starts below the 3rd
+        # percentile, so the fetal term is ruled out.
+        "HP:0020305",  # Abnormal fetal head circumference (HC, normal)
         "HP:0002823",  # Abnormal femur morphology (Femur, normal)
         "HP:0031095",  # Abnormal humerus morphology (Humerus, normal)
         "HP:0000122",  # Unilateral renal agenesis (clinical impression, present)
@@ -326,23 +330,21 @@ def test_charm_sally_real_fixture_complete_findings(hpo_parser, now_ts):
     assert len(pps) == 1
     pp = pps[0]
     hpo_ids = {pf.type.id for pf in pp.phenotypic_features}
-    assert (
-        hpo_ids
-        == {
-            "HP:0034207",  # Abnormal fetal gastrointestinal system morphology (AC, normal)
-            "HP:0000240",  # Abnormality of skull size (BPD, genuinely abnormal - >97th percentile)
-            "HP:0002823",  # Abnormal femur morphology (Femur, normal)
-            "HP:0031095",  # Abnormal humerus morphology (Humerus, normal)
-            "HP:0010866",  # Abdominal wall defect (clinical impression, present)
-            "HP:0001539",  # Omphalocele (clinical impression + fetal anatomy, present)
-            "HP:0045005",  # Neural tube defect (fetal anatomy narrative, ruled out)
-        }
-    )
+    assert hpo_ids == {
+        "HP:0020303",  # Abnormal fetal abdominal circumference (AC, normal)
+        "HP:6001417",  # Abnormal biparietal diameter (BPD at the 96th percentile)
+        "HP:0020305",  # Abnormal fetal head circumference (HC, normal)
+        "HP:0002823",  # Abnormal femur morphology (Femur, normal)
+        "HP:0031095",  # Abnormal humerus morphology (Humerus, normal)
+        "HP:0010866",  # Abdominal wall defect (clinical impression, present)
+        "HP:0001539",  # Omphalocele (clinical impression + fetal anatomy, present)
+        "HP:0045005",  # Neural tube defect (fetal anatomy narrative, ruled out)
+    }
 
-    skull_feature = next(
-        pf for pf in pp.phenotypic_features if pf.type.id == "HP:0000240"
-    )
-    assert skull_feature.excluded is False  # genuinely abnormal, not ruled out
+    by_id = {pf.type.id: pf for pf in pp.phenotypic_features}
+    # BPD above the 90th percentile is outside the HP:6001417 expected range.
+    assert by_id["HP:6001417"].excluded is False
+    assert by_id["HP:0020305"].excluded is True
 
 
 def test_diva_sally_real_fixture_complete_findings(hpo_parser, now_ts):
@@ -383,8 +385,9 @@ def test_eclair_sally_real_fixture_complete_findings(hpo_parser, now_ts):
     assert len(pps) == 1
     hpo_ids = {pf.type.id for pf in pps[0].phenotypic_features}
     assert hpo_ids == {
-        "HP:0034207",  # Abnormal fetal gastrointestinal system morphology (AC, normal)
-        "HP:0000240",  # Abnormality of skull size (BPD, normal)
+        "HP:0020303",  # Abnormal fetal abdominal circumference (AC, normal)
+        "HP:6001417",  # Abnormal biparietal diameter (BPD, normal)
+        "HP:0020305",  # Abnormal fetal head circumference (HC, normal)
         "HP:0002823",  # Abnormal femur morphology (Femur, normal)
         "HP:0001627",  # Abnormal heart morphology (clinical impression, present)
         "HP:0004383",  # Hypoplastic left ventricle (fetal anatomy, present)

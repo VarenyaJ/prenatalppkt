@@ -226,6 +226,7 @@ _VIEWPOINT_HL7_NAME_MAP = {
     "LateralVentricleLeft": "Lateral Vent left",
     "LateralVentricleRight": "Lateral Vent right",
     "BiorbitalDiameter": "Biorbit",
+    "BonyThoracicCircumference": "TC",
 }
 _GENERIC_NAME_MAP = {
     "hc": "HC",
@@ -280,6 +281,10 @@ _GENERIC_NAME_MAP = {
     "biorbital_diameter": "Biorbit",
     "biorbital diameter": "Biorbit",
     "biorbitaldiameter": "Biorbit",
+    "tc": "TC",
+    "thoracic_circumference": "TC",
+    "thoracic circumference": "TC",
+    "thoraciccircumference": "TC",
 }
 _NAME_TO_YAML = {
     "HC": "head_circumference",
@@ -302,6 +307,7 @@ _NAME_TO_YAML = {
     "Lateral Vent left": "lateral_ventricle_left",
     "Lateral Vent right": "lateral_ventricle_right",
     "Biorbit": "biorbital_diameter",
+    "TC": "thoracic_circumference",
 }
 _REQUIRED_MEASUREMENTS = {"AC", "BPD", "Femur", "HC"}
 _OPTIONAL_MEASUREMENTS = {
@@ -318,6 +324,7 @@ _OPTIONAL_MEASUREMENTS = {
     "Nuchal Fold",
     "OFD",
     "Radius",
+    "TC",
     "Tibia",
     "Ulna",
 }

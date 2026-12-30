@@ -216,6 +216,15 @@ Biorbit:
     viewpoint_text: [Biorbit]
     viewpoint_hl7: [BiorbitalDiameter]
 
+TC:
+  role: optional
+  yaml_key: thoracic_circumference
+  aliases:
+    # Bony thoracic circumference, OBX-3 "ChestFetus.BonyThoracicCircumference".
+    # Observer exports carry no thoracic circumference label.
+    viewpoint_hl7: [BonyThoracicCircumference]
+    generic: [tc, thoracic_circumference, "thoracic circumference", thoraciccircumference]
+
 "Mean Gest Sac":
   role: optional
   unmapped_reason: >-

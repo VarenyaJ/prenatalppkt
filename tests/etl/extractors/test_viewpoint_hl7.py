@@ -536,6 +536,7 @@ _GE_VIEWPOINT6_IDS = [
     ("EmbryonicStructuresFetus", "CrownRumpLength", "CRL"),
     ("NeckSkinFetus", "NuchalTranslucency", "NT"),
     ("NeckSkinFetus", "NuchalFoldThickness", "Nuchal Fold"),
+    ("ChestFetus", "BonyThoracicCircumference", "TC"),
 ]
 
 
@@ -565,6 +566,27 @@ class TestViewPointHL7GeViewPoint6Identifiers:
         bins = viewpoint_hl7.extract_all_fetuses("\r\n".join(lines))[1]
         names = {tb.description.split(":")[0] for tb in bins}
         assert names == {name for _, _, name in _GE_VIEWPOINT6_IDS}
+
+    def test_thoracic_circumference_below_5th_percentile(self):
+        data = "\r\n".join(
+            [
+                "MSH|^~\\&|GE|ViewPoint|||20260101120000||ORU^R01|1|P|2.4",
+                "OBX|1|NM|ChestFetus.BonyThoracicCircumference^Thoracic circ|Fetus1"
+                "|120^120.0|mm&millimeters^mm&millimeters",
+                "OBX|2|NM|ChestFetus.VP_BonyThoracicCircumference_Percentile|Fetus1"
+                "|2^2%|%&percent^fmt&formatted",
+            ]
+        )
+        [tb] = viewpoint_hl7.extract_all_fetuses(data)[1]
+        assert (tb.hpo_id, tb.normal) == ("HP:0020407", False)
+        assert tb.loinc_code == "LOINC:11988-3"
+        assert tb.value_mm == 120.0
+
+    def test_thoracic_ratio_row_is_not_a_measurement(self):
+        from prenatalppkt.etl.extractors.viewpoint_hl7 import _parse_measurement_code
+
+        code = "Fetus.BonyThoracicCircumferenceOverAbdominalCircumference"
+        assert _parse_measurement_code(code) is None
 
 
 HL7_TWINS_TEST_FILE = TEST_DIR / "data" / "viewpoint_hl7_twins_test.txt"

@@ -37,6 +37,7 @@ class BiometryMeasurement(Enum):
     LATERAL_VENTRICLE_LEFT = "Lateral Vent left"
     LATERAL_VENTRICLE_RIGHT = "Lateral Vent right"
     BIORBITAL_DIAMETER = "Biorbit"
+    THORACIC_CIRCUMFERENCE = "TC"
     MEAN_GESTATIONAL_SAC = "Mean Gest Sac"
 
     @classmethod

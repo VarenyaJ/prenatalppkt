@@ -42,7 +42,7 @@ class TestTermBinFactory:
 
     def test_create_term_bin_basic(self, factory):
         """
-        Test creating TermBin from basic measurement (microcephaly case).
+        Test creating TermBin from basic measurement (small head case).
         """
         term_bin = factory.create_term_bin(
             name="HC",
@@ -54,8 +54,8 @@ class TestTermBinFactory:
         assert term_bin is not None
 
         # HPO metadata comes from config bin
-        assert term_bin.hpo_id == "HP:0000252"
-        assert term_bin.hpo_label == "Microcephaly"
+        assert term_bin.hpo_id == "HP:0020306"
+        assert term_bin.hpo_label == "Decreased fetal head circumference"
         assert term_bin.normal is False
 
         # Description is runtime, measurement-specific
@@ -74,7 +74,7 @@ class TestTermBinFactory:
             gestational_age=GestationalAge(weeks=26, days=0),
         )
         assert term_bin is not None
-        assert term_bin.hpo_id == "HP:0000240"
+        assert term_bin.hpo_id == "HP:0020305"
         assert term_bin.normal is True
         assert "250.0 mm" in term_bin.description
         assert "(50.0%)" in term_bin.description
@@ -364,14 +364,14 @@ class TestTermBinFactory:
         low_bin = factory.create_term_bin(
             name="HC", value_mm=150.0, percentile=1.0, gestational_age=ga
         )
-        assert low_bin.hpo_id == "HP:0000252"  # Microcephaly
+        assert low_bin.hpo_id == "HP:0020306"  # Decreased fetal head circumference
         assert low_bin.normal is False
 
         # Very high percentile -> increased term
         high_bin = factory.create_term_bin(
             name="HC", value_mm=350.0, percentile=99.0, gestational_age=ga
         )
-        assert high_bin.hpo_id == "HP:0000256"  # Macrocephaly
+        assert high_bin.hpo_id == "HP:0020307"  # Increased fetal head circumference
         assert high_bin.normal is False
 
 
@@ -536,9 +536,47 @@ class TestTermBinFactoryIntegration:
         """
         factory = TermBinFactory()
 
-        # Test microcephaly case (HC below 3rd percentile)
+        # HC below the 3rd percentile
         term_bin = factory.create_term_bin(name="HC", value_mm=180.0, percentile=2.0)
 
         assert term_bin is not None
         assert term_bin.normal is False
-        assert "microcephaly" in term_bin.hpo_label.lower()
+        assert term_bin.hpo_label == "Decreased fetal head circumference"
+
+
+class TestFetalBiometryTerms:
+    """Head circumference, biparietal diameter, abdominal circumference and
+    occipitofrontal diameter report fetal HPO terms, on the side of the cutoff
+    their definitions state."""
+
+    @pytest.mark.parametrize(
+        "name, percentile, hpo_id, normal",
+        [
+            ("HC", 2.0, "HP:0020306", False),
+            # From the 3rd to the 97th percentile HC is not abnormal (HP:0020305)
+            ("HC", 4.0, "HP:0020305", True),
+            ("HC", 7.0, "HP:0020305", True),
+            ("HC", 50.0, "HP:0020305", True),
+            ("HC", 96.0, "HP:0020305", True),
+            ("HC", 98.0, "HP:0020307", False),
+            ("BPD", 1.0, "HP:0020259", False),
+            # Outside the 10th to 90th percentile expected range (HP:6001417)
+            ("BPD", 7.0, "HP:6001417", False),
+            ("BPD", 50.0, "HP:6001417", True),
+            ("BPD", 92.0, "HP:6001417", False),
+            ("BPD", 99.0, "HP:0020260", False),
+            ("AC", 1.0, "HP:6000339", False),
+            ("AC", 7.0, "HP:6000339", False),
+            ("AC", 50.0, "HP:0020303", True),
+            ("AC", 92.0, "HP:0020304", False),
+            ("AC", 99.0, "HP:0020304", False),
+            ("OFD", 2.0, "HP:0020298", False),
+            ("OFD", 50.0, "HP:0020297", True),
+            ("OFD", 98.0, "HP:0020299", False),
+        ],
+    )
+    def test_fetal_term_for_percentile(self, factory, name, percentile, hpo_id, normal):
+        term_bin = factory.create_term_bin(
+            name=name, value_mm=100.0, percentile=percentile
+        )
+        assert (term_bin.hpo_id, term_bin.normal) == (hpo_id, normal)

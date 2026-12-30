@@ -1,0 +1,54 @@
+# Fetal findings and the cutoffs that define them, one row per cutoff.
+#
+# Every row comes from the definition of an HPO term. definition_excerpt is
+# copied word for word from the definition of the term in definition_source,
+# and holds the number the cutoff uses. The tests check each ID, label and
+# excerpt against the bundled hp.json.
+#
+# Columns:
+#   finding             unique key of the row
+#   measurement         a measurement name from measurement_registry.yaml,
+#                       or "A/B" for the ratio of measurement A to B
+#   side                low or high
+#   kind                percentile, sd (standard deviations from the mean),
+#                       absolute_mm, or ratio
+#   comparison          lt, le, gt, ge, or between (inclusive, uses
+#                       value_upper). The finding is present when the
+#                       measured value compares this way with value.
+#   value               the cutoff
+#   value_upper         the upper end for between, else empty
+#   ga_from_weeks       first completed week of gestation the cutoff
+#   ga_to_weeks         applies to, both inclusive. Empty: any age.
+#   hpo_id, hpo_label   the term the finding reports
+#   definition_source   the term whose definition states the cutoff. It
+#                       differs from hpo_id when only the parent term
+#                       gives a number.
+#   definition_excerpt  the words of that definition that state the cutoff
+finding	measurement	side	kind	comparison	value	value_upper	ga_from_weeks	ga_to_weeks	hpo_id	hpo_label	definition_source	definition_excerpt
+hc_low	HC	low	percentile	lt	3				HP:0020306	Decreased fetal head circumference	HP:0020306	less than the third percentile
+hc_low_sd	HC	low	sd	lt	-2				HP:0020306	Decreased fetal head circumference	HP:0020306	2 standard deviations below the mean
+hc_high	HC	high	percentile	gt	97				HP:0020307	Increased fetal head circumference	HP:0020307	above the 97th percentile
+hc_high_sd	HC	high	sd	gt	2				HP:0020307	Increased fetal head circumference	HP:0020307	2 standard deviations above the mean
+bpd_low	BPD	low	percentile	lt	3				HP:0020259	Decreased biparietal diameter	HP:0020259	3rd percentile for the gestational age
+bpd_low_sd	BPD	low	sd	lt	-2				HP:0020259	Decreased biparietal diameter	HP:0020259	two standard deviations below the norm
+bpd_high	BPD	high	percentile	gt	97				HP:0020260	Increased biparietal diameter	HP:0020260	above the 97th percentile for the gestational age
+bpd_high_sd	BPD	high	sd	gt	2				HP:0020260	Increased biparietal diameter	HP:0020260	two standard deviations above the norm
+bpd_outside_low	BPD	low	percentile	lt	10				HP:6001417	Abnormal biparietal diameter	HP:6001417	The expected range typically falls between the 10th and 90th percentiles
+bpd_outside_high	BPD	high	percentile	gt	90				HP:6001417	Abnormal biparietal diameter	HP:6001417	The expected range typically falls between the 10th and 90th percentiles
+ofd_low	OFD	low	percentile	lt	3				HP:0020298	Decreased occipitofrontal diameter	HP:0020297	The expected range typically falls between the 3rd percentile (or more than 2 standard deviations below the mean) and the 97th percentile
+ofd_high	OFD	high	percentile	gt	97				HP:0020299	Increased occipitofrontal diameter	HP:0020297	The expected range typically falls between the 3rd percentile (or more than 2 standard deviations below the mean) and the 97th percentile
+ac_low	AC	low	percentile	lt	10				HP:6000339	Decreased fetal abdominal circumference	HP:0020303	less than the 10th or greater than the 90th percentile
+ac_high	AC	high	percentile	gt	90				HP:0020304	Increased fetal abdominal circumference	HP:0020303	less than the 10th or greater than the 90th percentile
+femur_low	Femur	low	percentile	lt	2.5				HP:0011428	Short fetal femur length	HP:0011428	a measurement below the 2.5th percentile for gestational age
+humerus_low	Humerus	low	percentile	lt	5				HP:0011429	Short fetal humerus length	HP:0011429	a fetal humerus length below the 5th percentile for gestational age
+tc_low	TC	low	percentile	lt	5				HP:0020407	Reduced fetal thoracic circumference	HP:0020407	a measurement below 5th percentile for gestational age
+nasal_bone_low	Nasal Bone	low	percentile	lt	2.5				HP:0011430	Hypoplasia of fetal nasal bone	HP:0011430	measurements below 2.5th percentile are considered significant
+nuchal_fold_high_14_17	Nuchal Fold	high	absolute_mm	gt	5		14	17	HP:0000474	Thickened nuchal skin fold	HP:0000474	An NF measurement greater than 5 mm at 14 to 17+6 weeks of gestation
+nuchal_fold_high_18_28	Nuchal Fold	high	absolute_mm	gt	6		18	28	HP:0000474	Thickened nuchal skin fold	HP:0000474	or 6 mm at 18 to 28 weeks
+cisterna_magna_high	Cisterna Magna	high	absolute_mm	ge	10				HP:0011427	Enlarged fetal cisterna magna	HP:0011427	an anterior/posterior diameter of 10 mm or more
+lateral_ventricle_left_mild	Lateral Vent left	high	absolute_mm	between	10	15			HP:0010952	Mild fetal ventriculomegaly	HP:0010952	Mild ventriculomegaly (MVM) is defined as measurements between 10 and 15 mm
+lateral_ventricle_right_mild	Lateral Vent right	high	absolute_mm	between	10	15			HP:0010952	Mild fetal ventriculomegaly	HP:0010952	Mild ventriculomegaly (MVM) is defined as measurements between 10 and 15 mm
+femur_bpd_ratio_low	Femur/BPD	low	ratio	lt	0.376				HP:0020413	Decreased fetal femur length:biparietal diameter ratio	HP:0020413	defined as a value less than 0.376
+femur_ac_ratio_low	Femur/AC	low	ratio	lt	0.16				HP:0020412	Decreased fetal femur length:abdominal circumference ratio	HP:0020412	defined as a value less than 0.16
+femur_foot_ratio_low	Femur/Foot	low	ratio	lt	0.89		14	40	HP:0025663	Reduced fetal femur/foot length ratio	HP:0025663	The ratio is approximately 1 throughout the age range of 14 to 40 weeks of gestation. A substantial reduction in the ratio can help differentiate fetuses that have dysplastic limb reduction from those whose limbs are short because of constitutional factors or fetal growth restriction (FGR) caused by other factors. A ratio of less than 0.89
+tc_ac_ratio_low	TC/AC	low	ratio	lt	0.6				HP:0034226	Decreased fetal thoracic circumference:abdominal circumference ratio	HP:0034226	defined as a value less than 0.6

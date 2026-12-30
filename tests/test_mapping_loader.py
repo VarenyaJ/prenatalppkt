@@ -33,8 +33,8 @@ def test_load_mappings():
 
     # Check first bin structure
     first_bin = hc_bins[0]
-    assert first_bin.hpo_id == "HP:0000252"
-    assert first_bin.hpo_label == "Microcephaly"
+    assert first_bin.hpo_id == "HP:0020306"
+    assert first_bin.hpo_label == "Decreased fetal head circumference"
     assert first_bin.normal is False
 
 
